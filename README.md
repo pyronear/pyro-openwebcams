@@ -2,6 +2,14 @@
 
 Identify and implement Pyronear early detection of wildfires using as many open webcams as possible.
 
+## Backend API
+
+The webcam API is a separate FastAPI service in [`backend/`](backend/README.md).
+Run it with the instructions in that README and set `FASTAPI_URL` in the
+repository root environment for Next.js. PostgreSQL credentials are configured
+only in `backend/.env`. Existing Prisma SQL migrations are retained as history;
+Alembic manages schema changes going forward.
+
 ## License
 
 Distributed under the Apache 2 License. See [`LICENSE`](LICENSE) for more information.
@@ -22,7 +30,7 @@ WIP
 - [**ESlint**](https://eslint.org/) : Statically analyzes your code to quickly find problems. It is built into most text editors and you can run ESLint as part of your continuous integration pipeline.
 - [**Next Themes**](https://github.com/pacocoursey/next-themes) : An abstraction for themes in your React app.
 - [**Prettier**](https://prettier.io/) : An opinionated code formatter. It enforces a consistent style by parsing your code and re-printing it with its own rules that take the maximum line length into account, wrapping code when necessary.
-- [**Prisma**](https://www.prisma.io/docs/orm) : Prisma ORM is an open-source next-generation ORM
+- **FastAPI / SQLAlchemy / Alembic** : HTTP API, PostgreSQL access and migrations for the separate Python backend.
 - [**React Hook Form**](https://react-hook-form.com/) : A library that helps you validate forms in React.
 - [**Shadcn**](https://ui.shadcn.com/) : A collection of beautifully designed, accessible, and customizable React components that you can use to build modern web applications with Next. js.
 - [**Tailwind**](https://tailwindcss.com/) : A utility-first CSS framework that streamlines web development by providing a set of pre-designed utility classes.
@@ -64,24 +72,20 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 
 ```bash
 "dev": "next dev",
-"dev:turbo": "next dev --turbo",
+"dev:turbopack": "next dev --turbopack",
 "build": "next build",
 "start": "next start",
-"lint": "next lint",
-"lint:fix": "next lint --fix",
+"lint": "eslint .",
+"lint:fix": "eslint --fix .",
 "format": "prettier --check --ignore-path .gitignore .",
 "format:fix": "prettier --write --ignore-path .gitignore .",
 "prepare": "husky",
 "test": "jest",
 "test:watch": "jest --watch",
-"prisma:studio": "prisma studio",
-"prisma:generate": "prisma generate",
-"prisma:validate": "prisma validate",
-"prisma:format": "prisma format",
-"prisma:migrate:dev": "prisma migrate dev",
-"prisma:migrate:reset": "prisma migrate reset",
-"prisma:migrate:deploy": "prisma migrate deploy",
-"vercel-build": "prisma generate && prisma migrate deploy && next build"
+"backend:dev": "cd backend && .venv/bin/uvicorn app.main:app --reload --env-file .env",
+"backend:test": "cd backend && .venv/bin/python -m pytest",
+"backend:migrate": "cd backend && .venv/bin/alembic upgrade head",
+"backend:seed": "cd backend && .venv/bin/python -m app.seed"
 ```
 
 ## Project Structure 📁
@@ -104,9 +108,8 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 ├── next.config.mjs             # Next.js configuration file
 ├── package.json                # Project dependencies and scripts
 ├── postcss.config.mjs          # PostCSS configuration file
-├── prisma                      # Prisma ORM configuration and migrations
-│   ├── migrations              # Folder for database migrations
-│   └── schema.prisma           # Prisma schema file
+├── backend                     # FastAPI API, SQLAlchemy models and Alembic migrations
+├── prisma/migrations           # Historical SQL migrations from the Prisma backend
 ├── public                      # Public assets directory
 ├── src                         # Source code directory
 │   ├── app                     # Main application folder
@@ -260,7 +263,6 @@ This project uses the `next-intl` library for internationalization (i18n). Below
 
 3. **Messages**:
    Translation messages are stored in the `messages` directory. Each locale has its own folder containing JSON files for different namespaces. For example:
-
    - `messages/en/home.json`
    - `messages/fr/home.json`
 
@@ -347,7 +349,12 @@ By following these steps, you can set up and use i18n in your Next.js project to
 
 ---
 
-### Prisma
+### Prisma migrations (historical)
+
+The old Prisma migration commands below are no longer used. Existing SQL
+migrations are retained as history; Alembic manages new databases and future
+schema changes. Read [`backend/README.md`](backend/README.md) before migrating
+an existing database. Do not manage the same database with both migration tools.
 
 ```sh
 # Set up a new Prisma project

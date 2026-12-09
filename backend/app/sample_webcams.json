@@ -1,0 +1,565 @@
+[
+  {
+    "name": "evaluation-example-01",
+    "angleOfView": 90,
+    "elevation": 100,
+    "latitude": 45,
+    "longitude": 5,
+    "integrationStatusCode": "EVALUATION",
+    "comments": "Webcam d'exemple en cours d'évaluation"
+  },
+  {
+    "name": "rejected-example-01",
+    "angleOfView": 90,
+    "elevation": 100,
+    "latitude": 46,
+    "longitude": 4,
+    "integrationStatusCode": "REJECTED",
+    "comments": "Webcam d'exemple rejetée"
+  },
+  {
+    "name": "st-peray-01",
+    "angleOfView": 87,
+    "elevation": 225,
+    "latitude": 44.927570343,
+    "longitude": 4.8416399956,
+    "integrationStatusCode": "INTEGRATED",
+    "comments": "Test webcam"
+  },
+  {
+    "name": "st-peray-02",
+    "angleOfView": 180,
+    "elevation": 225,
+    "latitude": 44.927570343,
+    "longitude": 4.8416399956,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "st-peray-03",
+    "angleOfView": 54.2,
+    "elevation": 225,
+    "latitude": 44.927570343,
+    "longitude": 4.8416399956,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "brison-01",
+    "angleOfView": 87,
+    "elevation": 780,
+    "latitude": 44.5451545715,
+    "longitude": 4.2165341377,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "brison-02",
+    "angleOfView": 87,
+    "elevation": 780,
+    "latitude": 44.5451545715,
+    "longitude": 4.2165341377,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "brison-03",
+    "angleOfView": 87,
+    "elevation": 780,
+    "latitude": 44.5451545715,
+    "longitude": 4.2165341377,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "brison-04",
+    "angleOfView": 87,
+    "elevation": 780,
+    "latitude": 44.5451545715,
+    "longitude": 4.2165341377,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "marguerite-01",
+    "angleOfView": 87,
+    "elevation": 984,
+    "latitude": 44.6884918213,
+    "longitude": 4.3135008812,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "marguerite-02",
+    "angleOfView": 87,
+    "elevation": 984,
+    "latitude": 44.6884918213,
+    "longitude": 4.3135008812,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "marguerite-03",
+    "angleOfView": 87,
+    "elevation": 984,
+    "latitude": 44.6884918213,
+    "longitude": 4.3135008812,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "marguerite-04",
+    "angleOfView": 87,
+    "elevation": 984,
+    "latitude": 44.6884918213,
+    "longitude": 4.3135008812,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "serre-en-don-01",
+    "angleOfView": 54.2,
+    "elevation": 1198,
+    "latitude": 44.8709602356,
+    "longitude": 4.3953871727,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "serre-en-don-02",
+    "angleOfView": 54.2,
+    "elevation": 1198,
+    "latitude": 44.8709602356,
+    "longitude": 4.3953871727,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "serre-de-barre-01",
+    "angleOfView": 54.2,
+    "elevation": 881,
+    "latitude": 44.3968658447,
+    "longitude": 4.0837349892,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "courmettes-01",
+    "angleOfView": 87,
+    "elevation": 800,
+    "latitude": 43.715592078,
+    "longitude": 7.026486331,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "courmettes-02",
+    "angleOfView": 87,
+    "elevation": 800,
+    "latitude": 43.715592078,
+    "longitude": 7.026486331,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "courmettes-03",
+    "angleOfView": 87,
+    "elevation": 800,
+    "latitude": 43.715592078,
+    "longitude": 7.026486331,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "courmettes-04",
+    "angleOfView": 87,
+    "elevation": 800,
+    "latitude": 43.715592078,
+    "longitude": 7.026486331,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "valbonne-01",
+    "angleOfView": 87,
+    "elevation": 200,
+    "latitude": 43.6233636008,
+    "longitude": 7.02793957,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "valbonne-02",
+    "angleOfView": 87,
+    "elevation": 200,
+    "latitude": 43.6233636008,
+    "longitude": 7.02793957,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "valbonne-03",
+    "angleOfView": 87,
+    "elevation": 200,
+    "latitude": 43.6233636008,
+    "longitude": 7.02793957,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "valbonne-04",
+    "angleOfView": 87,
+    "elevation": 200,
+    "latitude": 43.6233636008,
+    "longitude": 7.02793957,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "cabanelle-01",
+    "angleOfView": 87,
+    "elevation": 1080,
+    "latitude": 43.7866472009,
+    "longitude": 7.4196082789,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "cabanelle-02",
+    "angleOfView": 87,
+    "elevation": 1080,
+    "latitude": 43.7866472009,
+    "longitude": 7.4196082789,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "cabanelle-03",
+    "angleOfView": 87,
+    "elevation": 1080,
+    "latitude": 43.7866472009,
+    "longitude": 7.4196082789,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "cabanelle-04",
+    "angleOfView": 87,
+    "elevation": 1080,
+    "latitude": 43.7866472009,
+    "longitude": 7.4196082789,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "ferion-01",
+    "angleOfView": 87,
+    "elevation": 1380,
+    "latitude": 43.8678214317,
+    "longitude": 7.2724177001,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "ferion-02",
+    "angleOfView": 87,
+    "elevation": 1380,
+    "latitude": 43.8678214317,
+    "longitude": 7.2724177001,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "ferion-03",
+    "angleOfView": 87,
+    "elevation": 1380,
+    "latitude": 43.8678214317,
+    "longitude": 7.2724177001,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "ferion-04",
+    "angleOfView": 87,
+    "elevation": 1380,
+    "latitude": 43.8678214317,
+    "longitude": 7.2724177001,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "croix-augas-01",
+    "angleOfView": 54.2,
+    "elevation": 150,
+    "latitude": 48.4267461256,
+    "longitude": 2.7108759097,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "croix-augas-02",
+    "angleOfView": 54.2,
+    "elevation": 150,
+    "latitude": 48.4267461256,
+    "longitude": 2.7108759097,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "pouncho-agast-01",
+    "angleOfView": 54.2,
+    "elevation": 789,
+    "latitude": 44.1099029918,
+    "longitude": 3.1014158442,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "pouncho-agast-02",
+    "angleOfView": 54.2,
+    "elevation": 789,
+    "latitude": 44.1099029918,
+    "longitude": 3.1014158442,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "fontaneilles-01",
+    "angleOfView": 54.2,
+    "elevation": 779,
+    "latitude": 44.20078333,
+    "longitude": 3.14092778,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "fontaneilles-02",
+    "angleOfView": 54.2,
+    "elevation": 779,
+    "latitude": 44.20078333,
+    "longitude": 3.14092778,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "nemours-01",
+    "angleOfView": 54.2,
+    "elevation": 106,
+    "latitude": 48.2604833333,
+    "longitude": 2.7063833333,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "nemours-02",
+    "angleOfView": 54.2,
+    "elevation": 106,
+    "latitude": 48.2604833333,
+    "longitude": 2.7063833333,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "moret-sur-loing-01",
+    "angleOfView": 54.2,
+    "elevation": 92,
+    "latitude": 48.37916667,
+    "longitude": 2.820833333,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "moret-sur-loing-02",
+    "angleOfView": 54.2,
+    "elevation": 92,
+    "latitude": 48.37916667,
+    "longitude": 2.820833333,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "videlles-01",
+    "angleOfView": 54.2,
+    "elevation": 147,
+    "latitude": 48.478333333,
+    "longitude": 2.42416667,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "videlles-02",
+    "angleOfView": 54.2,
+    "elevation": 147,
+    "latitude": 48.478333333,
+    "longitude": 2.42416667,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "haguenau-01",
+    "angleOfView": 54.2,
+    "elevation": 189,
+    "latitude": 48.8221944,
+    "longitude": 7.7798889,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "haguenau-02",
+    "angleOfView": 54.2,
+    "elevation": 189,
+    "latitude": 48.8221944,
+    "longitude": 7.7798889,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "bischwiller-01",
+    "angleOfView": 54.2,
+    "elevation": 162,
+    "latitude": 48.7723611,
+    "longitude": 7.8465,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "bischwiller-02",
+    "angleOfView": 54.2,
+    "elevation": 167,
+    "latitude": 48.7723611,
+    "longitude": 7.8465,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "betschdorf-01",
+    "angleOfView": 54.2,
+    "elevation": 167,
+    "latitude": 48.8974722,
+    "longitude": 7.9106944,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "germersheim-01",
+    "angleOfView": 54.2,
+    "elevation": 149,
+    "latitude": 49.2131080417835,
+    "longitude": 8.36650656033807,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "germersheim-02",
+    "angleOfView": 54.2,
+    "elevation": 149,
+    "latitude": 49.2131080417835,
+    "longitude": 8.36650656033807,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "aerostat-01",
+    "angleOfView": 104,
+    "elevation": 300,
+    "latitude": 44.028046957962296,
+    "longitude": -0.8395919154396345,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "mas-berthier-01",
+    "angleOfView": 54.2,
+    "elevation": 876,
+    "latitude": 44.37949160639949,
+    "longitude": 2.742900011901329,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "mas-berthier-02",
+    "angleOfView": 54.2,
+    "elevation": 876,
+    "latitude": 44.37949160639949,
+    "longitude": 2.742900011901329,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "vendoeuvres-01",
+    "angleOfView": 54.2,
+    "elevation": 150,
+    "latitude": 46.802853221616246,
+    "longitude": 1.3624865902662011,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "vendoeuvres-02",
+    "angleOfView": 54.2,
+    "elevation": 150,
+    "latitude": 46.802853221616246,
+    "longitude": 1.3624865902662011,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "laluque-01",
+    "angleOfView": 54.2,
+    "elevation": 79,
+    "latitude": 43.87828955584089,
+    "longitude": -1.00233491890109,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "laluque-02",
+    "angleOfView": 54.2,
+    "elevation": 79,
+    "latitude": 43.87828955584089,
+    "longitude": -1.00233491890109,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "serre-de-grass-ldd-01",
+    "angleOfView": 62,
+    "elevation": 815,
+    "latitude": 44.7792133066,
+    "longitude": 4.6469544688,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "blandine-ldd-01",
+    "angleOfView": 62,
+    "elevation": 1009,
+    "latitude": 44.7090573665,
+    "longitude": 4.4971511832,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "brison-ldd-01",
+    "angleOfView": 62,
+    "elevation": 780,
+    "latitude": 44.5451670782,
+    "longitude": 4.2165341377,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "aubignas-ldd-01",
+    "angleOfView": 62,
+    "elevation": 545,
+    "latitude": 44.5885191986,
+    "longitude": 4.609698688,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "pied-de-boeufs-ldd-01",
+    "angleOfView": 62,
+    "elevation": 924,
+    "latitude": 44.7584653061,
+    "longitude": 4.5164282371,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "saint-jean-chambre-ldd-01",
+    "angleOfView": 62,
+    "elevation": 791,
+    "latitude": 44.8991614567,
+    "longitude": 4.532815772,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "bidon-ldd-01",
+    "angleOfView": 62,
+    "elevation": 296,
+    "latitude": 44.35388439,
+    "longitude": 4.5286809737,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "la-forestiere-ldd-01",
+    "angleOfView": 62,
+    "elevation": 364,
+    "latitude": 44.328547649,
+    "longitude": 4.4038199798,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "sampzon-ldd-01",
+    "angleOfView": 62,
+    "elevation": 315,
+    "latitude": 44.4153565672,
+    "longitude": 4.3356819878,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "morcenx-01",
+    "angleOfView": 98,
+    "elevation": 75,
+    "latitude": 44.02906645560408,
+    "longitude": -0.9106574266560352,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "morcenx-02",
+    "angleOfView": 98,
+    "elevation": 75,
+    "latitude": 44.02906645560408,
+    "longitude": -0.9106574266560352,
+    "integrationStatusCode": "INTEGRATED"
+  },
+  {
+    "name": "chambery-01",
+    "angleOfView": 87,
+    "elevation": 280,
+    "latitude": 45.566297939839515,
+    "longitude": 5.912250532300956,
+    "integrationStatusCode": "INTEGRATED"
+  }
+]

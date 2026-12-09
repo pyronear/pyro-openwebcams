@@ -46,6 +46,10 @@ export default function WebcamForm({ action }: Props) {
               </Alert>
             )}
 
+            {state.formError && (
+              <Alert severity="error">{t(state.formError)}</Alert>
+            )}
+
             <TextField
               defaultValue={state.createWebcamForm?.get("name") ?? ""}
               error={!!state.errors?.name}

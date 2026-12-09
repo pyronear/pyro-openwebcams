@@ -1,26 +1,12 @@
 import { CreateWebcamInputs } from "@/app/[locale]/webcams/schema";
 import "server-only";
 
-import prisma from "@/lib/prisma";
+import { WebcamWithStatus } from "@/types/webcam-types";
 
-export async function saveNewWebcam(webcam: CreateWebcamInputs) {
-  await prisma.webcam.create({
-    data: {
-      angleOfView: webcam.angleOfView,
-      cameraType: "COMMUNAUTAIRE",
-      elevation: webcam.elevation ?? null,
-      latitude: webcam.latitude,
-      longitude: webcam.longitude,
-      integrationStatus: {
-        connect: {
-          code: "EVALUATION",
-        },
-      },
-      name: webcam.name,
-      refreshSeconds: webcam.refreshSeconds ?? null,
-      url: webcam.url,
-    },
-  });
+import { postApi } from "./webcamApi";
 
-  return { success: true };
+export async function saveNewWebcam(
+  webcam: CreateWebcamInputs,
+): Promise<WebcamWithStatus> {
+  return postApi("/api/v1/webcams", webcam);
 }

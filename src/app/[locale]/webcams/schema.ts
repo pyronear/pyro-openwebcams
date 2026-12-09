@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const createWebcamSchema = z.object({
-  name: z.string().min(1, "webcamCreation.errorMessage.fieldRequired"),
+  name: z.string().trim().min(1, "webcamCreation.errorMessage.fieldRequired"),
 
   url: z.url("webcamCreation.errorMessage.urlInvalid"),
 
@@ -9,7 +9,7 @@ export const createWebcamSchema = z.object({
     .number()
     .positive("webcamCreation.errorMessage.angleOfViewPositive"),
 
-  latitude: z.coerce.number().min(-180).max(180),
+  latitude: z.coerce.number().min(-90).max(90),
 
   longitude: z.coerce.number().min(-180).max(180),
 

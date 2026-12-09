@@ -1,0 +1,61 @@
+from pydantic import AnyUrl, BaseModel, ConfigDict, Field
+
+from app.models import CameraType
+
+
+class IntegrationStatusRead(BaseModel):
+    id: str
+    code: str
+    labelKey: str = Field(validation_alias="label_key")
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+
+class WebcamRead(BaseModel):
+    id: str
+    name: str
+    url: str | None
+    cameraType: CameraType = Field(validation_alias="camera_type")
+    angleOfView: float = Field(validation_alias="angle_of_view")
+    elevation: int | None
+    latitude: float
+    longitude: float
+    refreshSeconds: int | None = Field(validation_alias="refresh_seconds")
+    comments: str | None
+    integrationStatus: IntegrationStatusRead = Field(
+        validation_alias="integration_status"
+    )
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+
+class HomeWebcamRead(BaseModel):
+    id: str
+    name: str
+    url: str | None
+    cameraType: CameraType = Field(validation_alias="camera_type")
+    latitude: float
+    longitude: float
+    integrationStatus: IntegrationStatusRead = Field(
+        validation_alias="integration_status"
+    )
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+
+class HomeDataRead(BaseModel):
+    integratedPercentage: int
+    totalWebcams: int
+    webcams: list[HomeWebcamRead]
+
+
+class WebcamCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    url: AnyUrl
+    angleOfView: float = Field(gt=0)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    elevation: int | None = None
+    refreshSeconds: int | None = None
+
+    model_config = ConfigDict(str_strip_whitespace=True)
