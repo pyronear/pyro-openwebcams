@@ -5,6 +5,10 @@ backend/__pycache__/
 backend/**/__pycache__/
 backend/.pytest_cache/
 backend/*.db
+scrapping/.venv/
+scrapping/src/scraper_core/__pycache__
+scrapping/src/sources/__pycache__
+
 
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
