@@ -1,14 +1,15 @@
 # Custom .gitignore part for this project
-backend/.venv/
-backend/.env
-backend/__pycache__/
-backend/**/__pycache__/
-backend/.pytest_cache/
-backend/*.db
-scrapping/.venv/
-scrapping/src/scraper_core/__pycache__
-scrapping/src/sources/__pycache__
+# Python, in every folder (backend, scrapping, ...)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
 
+backend/.env
+backend/*.db
+
+# Scraper output
+scrapping/*_cameras.json
 
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
