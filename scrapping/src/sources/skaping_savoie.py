@@ -1,238 +1,122 @@
+import json
+import logging
 import re
-import unicodedata
-from typing import Iterable, Optional
-from urllib.parse import urljoin
+from typing import Optional
+from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
 
-from scraper_core.engine import DEFAULT_HEADERS
 from scraper_core.models import ScrapedItem
 from sources.base import BaseWebSource
 
+logger = logging.getLogger(__name__)
+
 MAP_URL = "https://www.skaping.com/camera/map"
 BASE_URL = "https://www.skaping.com"
+GEO_API_COMMUNES_URL = "https://geo.api.gouv.fr/communes"
 
-# Contour polygonal approximatif du département de la Savoie (73), au format (lat, lon).
-SAVOIE_POLYGON: list[tuple[float, float]] = [
-    (45.92, 5.92),  # Nord-Ouest (nord Aix-les-Bains / Albens)
-    (45.88, 5.83),  # Yenne / Chanaz / nord lac du Bourget
-    (45.77, 5.75),  # Bourget-du-Lac / Novalaise
-    (45.60, 5.62),  # Avant-Pays savoyard / Saint-Genix / Entre-Deux-Guiers
-    (45.45, 5.75),  # Chartreuse / Entremont-le-Vieux
-    (45.28, 5.95),  # Belledonne nord / La Rochette
-    (45.14, 6.13),  # Entrée Maurienne / Aiguebelle / Grandes Rousses
-    (45.11, 6.32),  # Arvan-Villards / Saint-Sorlin-d'Arves
-    (45.13, 6.53),  # Valloire / Valmeinier (sud Maurienne)
-    (45.20, 6.72),  # Modane / Aussois / Bramans
-    (45.38, 6.95),  # Haute-Maurienne (Bessans / Bonneval-sur-Arc)
-    (45.48, 7.05),  # Val-d'Isère / Tignes (est)
-    (45.65, 6.92),  # Sainte-Foy-Tarentaise / Bourg-Saint-Maurice
-    (45.78, 6.68),  # Beaufortain (Beaufort / Hauteluce)
-    (45.85, 6.45),  # Val d'Arly / Crest-Voland / Ugine
-    (45.91, 6.12),  # Nord Bauges / sud lac d'Annecy
-]
+DEPARTEMENT_CODE = "73"
+# Rectangle englobant la Savoie (calculé depuis les contours officiels des communes,
+# arrondi vers l'extérieur). Sert de premier tri, sans appel réseau, avant de demander
+# le département exact à geo.api.gouv.fr.
+SAVOIE_BBOX = (45.0, 46.0, 5.6, 7.2)  # (lat_min, lat_max, lon_min, lon_max)
 
-SAVOIE_COMMUNES_ET_STATIONS = {
-    "aix-les-bains",
-    "aiguebelle",
-    "aigueblanche",
-    "albiez",
-    "albiez-montrond",
-    "aussois",
-    "avrieux",
-    "beaufort",
-    "bellentre",
-    "bessans",
-    "bonneval-sur-arc",
-    "bourg-saint-maurice",
-    "brides-les-bains",
-    "chambery",
-    "champ-laurent",
-    "champagny-en-vanoise",
-    "courchevel",
-    "entre-deux-guiers",
-    "feissons-sur-salins",
-    "fourneaux",
-    "fontcouverte-la-toussuire",
-    "grand-nombard",
-    "jarrier",
-    "la chambotte",
-    "la feclaz",
-    "la lechere",
-    "la motte-servolex",
-    "la plagne",
-    "la rosiere",
-    "la toussuire",
-    "lanslebourg-mont-cenis",
-    "lanslevillard",
-    "les allues",
-    "les arcs",
-    "les avanchers-valmorel",
-    "les belleville",
-    "les cherelles",
-    "les menuires",
-    "macot-la-plagne",
-    "meribel",
-    "modane",
-    "montaimont",
-    "montgilbert",
-    "montsapey",
-    "montvalezan",
-    "motte-servolex",
-    "moute",
-    "novalaise",
-    "orelle",
-    "peisey-nancroix",
-    "plagne-belcote",
-    "pontamafrey-montpascal",
-    "pralognan-la-vanoise",
-    "saint-alban-leysse",
-    "saint-francois-longchamp",
-    "saint-jean-de-maurienne",
-    "saint-julien-mont-denis",
-    "saint-martin-de-belleville",
-    "saint-michel-de-maurienne",
-    "sainte-foy-tarentaise",
-    "savoie",
-    "seez",
-    "sollieres-sardieres",
-    "tignes",
-    "val cenis",
-    "val d'isere",
-    "val-d'isere",
-    "val thorens",
-    "val-thorens",
-    "valmorel",
-    "valloire",
-    "valmeinier",
-    "villarembert",
-    "villargondran",
-    "yennes",
-}
+# Sur la carte Skaping, le contenu du popup `windows[N]` est déclaré AVANT `markers[N]`.
+# On lit donc marqueurs et popups séparément, puis on les associe par leur indice N.
+MARKER_RE = re.compile(
+    r"markers\[(\d+)\]\s*=\s*L\.marker\(\s*\[\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\]"
+)
+POPUP_RE = re.compile(
+    r'windows\[(\d+)\]\s*=\s*L\.popup\(.*?\)\s*\.setContent\(\s*("(?:[^"\\]|\\.)*")\s*\)',
+    re.DOTALL,
+)
 
 
-def normalize_text(value: str) -> str:
-    """Normalise une chaîne (minuscules, sans accents, espaces compacts) pour la comparaison."""
-    decomposed = unicodedata.normalize("NFD", value.lower())
-    without_accents = "".join(
-        ch for ch in decomposed if unicodedata.category(ch) != "Mn"
-    )
-    cleaned = "".join(
-        ch if ch.isalnum() or ch in {"-", " ", "'"} else " " for ch in without_accents
-    )
-    return " ".join(cleaned.split())
-
-
-NORMALIZED_SAVOIE_PLACES = {
-    normalize_text(item) for item in SAVOIE_COMMUNES_ET_STATIONS
-}
-
-
-def is_valid_lat_lon(lat: Optional[float], lon: Optional[float]) -> bool:
-    """Vérifie que les coordonnées sont des flottants finis dans les bornes géographiques."""
-    if lat is None or lon is None:
-        return False
-    return -90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0
-
-
-def is_in_savoie_polygon(
-    lat: Optional[float],
-    lon: Optional[float],
-    polygon: list[tuple[float, float]] = SAVOIE_POLYGON,
-) -> bool:
-    """Détermine si un point (lat, lon) se situe dans le polygone par lancer de rayon (ray-casting)."""
-    if not is_valid_lat_lon(lat, lon) or len(polygon) < 3:
-        return False
-
-    inside = False
-    n = len(polygon)
-    j = n - 1
-
-    for i in range(n):
-        lat_i, lon_i = polygon[i]
-        lat_j, lon_j = polygon[j]
-
-        intersects = ((lon_i > lon) != (lon_j > lon)) and (
-            lat < (lat_j - lat_i) * (lon - lon_i) / ((lon_j - lon_i) or 1e-12) + lat_i
-        )
-        if intersects:
-            inside = not inside
-        j = i
-
-    return inside
-
-
-def matches_savoie_label(*labels: Optional[str]) -> bool:
-    """Retourne True si au moins un libellé normalisé contient un toponyme savoyard connu."""
-    combined = " ".join(normalize_text(lbl) for lbl in labels if lbl)
-    if not combined:
-        return False
-    return any(place in combined for place in NORMALIZED_SAVOIE_PLACES if place)
-
-
-def is_savoie_webcam(
-    lat: Optional[float] = None,
-    lon: Optional[float] = None,
-    labels: Iterable[Optional[str]] = (),
-) -> tuple[bool, str]:
-    """Évalue l'appartenance d'une webcam à la Savoie et retourne (accepté, motif)."""
-    label_list = list(labels)
-    has_coords = is_valid_lat_lon(lat, lon)
-    in_poly = is_in_savoie_polygon(lat, lon) if has_coords else False
-    in_labels = matches_savoie_label(*label_list)
-
-    reasons: list[str] = []
-    if in_poly:
-        reasons.append("poly")
-    if in_labels:
-        reasons.append("label")
-
-    # Exige des coordonnées valides pour respecter `WebcamCreate` (latitude/longitude obligatoires).
-    if not has_coords:
-        return False, ""
-
-    matched = in_poly or in_labels
-    return matched, "+".join(reasons)
+def decode_js_string(literal: str) -> str:
+    """Décode une chaîne JavaScript entre guillemets doubles (`"..."`)."""
+    return json.loads(literal.replace("\\'", "'"))
 
 
 def normalize_url(raw_url: str) -> str:
-    """Nettoie les délimiteurs parasites et normalise une URL relative ou protocole-relative en HTTPS."""
-    url = raw_url.strip('"\'`\\ \t\r\n')
+    """Normalise une URL relative ou protocole-relative en HTTPS, sans `/` final."""
+    url = raw_url.strip()
     if url.startswith("//"):
         url = "https:" + url
     elif url.startswith("http://"):
         url = "https://" + url[len("http://") :]
     elif url.startswith("/"):
         url = urljoin(BASE_URL, url)
-    return url.rstrip("/\\")
+    return url.rstrip("/")
 
 
 def parse_slugs(url: str) -> tuple[Optional[str], Optional[str]]:
     """Extrait `(zone, cam_slug)` depuis une URL de page caméra Skaping."""
-    path = url.replace("https://www.skaping.com/", "").replace(
-        "http://www.skaping.com/", ""
-    )
-    parts = [p for p in path.split("/") if p]
-    zone = parts[0] if len(parts) >= 1 else None
-    cam = "/".join(parts[1:]) if len(parts) >= 2 else None
+    parts = [p for p in urlparse(url).path.split("/") if p]
+    zone = parts[0] if parts else None
+    cam = "/".join(parts[1:]) or None
     return zone, cam
 
 
-def _infer_camera_type(url: str, title: Optional[str]) -> str:
-    """Déduit le type de caméra (`video` ou `still`) à partir de l'URL et du titre."""
-    haystack = f"{url} {title or ''}".lower()
-    if any(token in haystack for token in ("/video", "video", "/live", "stream")):
-        return "video"
-    return "still"
+def parse_map(html: str) -> list[dict]:
+    """Associe chaque marqueur Leaflet (coordonnées) à l'URL de son popup."""
+    popups = {idx: decode_js_string(literal) for idx, literal in POPUP_RE.findall(html)}
+
+    candidates: dict[str, dict] = {}
+    for idx, lat, lon in MARKER_RE.findall(html):
+        content = popups.get(idx)
+        if content is None:
+            continue
+
+        soup = BeautifulSoup(content, "html.parser")
+        iframe = soup.find("iframe", src=True)
+        link = soup.find("a", href=True)
+        embed_url = normalize_url(iframe["src"]) if iframe else None
+        cam_url = normalize_url(link["href"]) if link else embed_url
+        if not cam_url or "/camera/map" in cam_url:
+            continue
+
+        # `/zone/cam/video` est la vue vidéo de la caméra `/zone/cam` (mêmes coordonnées) :
+        # on ne garde qu'un candidat par caméra, de préférence la page principale.
+        key = cam_url.removesuffix("/video")
+        existing = candidates.get(key)
+        if existing is not None and not existing["url"].endswith("/video"):
+            continue
+
+        zone, cam_slug = parse_slugs(cam_url)
+        candidates[key] = {
+            "external_id": idx,
+            "lat": float(lat),
+            "lon": float(lon),
+            "url": cam_url,
+            "embed_url": embed_url,
+            "zone": zone,
+            "cam_slug": cam_slug,
+        }
+    return list(candidates.values())
+
+
+def in_bbox(lat: float, lon: float, bbox: tuple[float, float, float, float]) -> bool:
+    lat_min, lat_max, lon_min, lon_max = bbox
+    return lat_min <= lat <= lat_max and lon_min <= lon <= lon_max
+
+
+def commune_at(session: requests.Session, lat: float, lon: float) -> Optional[dict]:
+    """Commune française contenant le point, via l'API officielle geo.api.gouv.fr."""
+    resp = session.get(
+        GEO_API_COMMUNES_URL,
+        params={"lat": lat, "lon": lon, "fields": "nom,codeDepartement"},
+        timeout=20,
+    )
+    resp.raise_for_status()
+    communes = resp.json()
+    return communes[0] if communes else None
 
 
 def _infer_angle_of_view(title: Optional[str], description: Optional[str]) -> float:
     """Déduit l'angle de vue en degrés (360° si mentionné, sinon 90° par défaut)."""
     text = f"{title or ''} {description or ''}".lower()
-    if "360" in text:
-        return 360.0
-    return 90.0
+    return 360.0 if "360" in text else 90.0
 
 
 def _build_display_name(
@@ -241,7 +125,7 @@ def _build_display_name(
     """Construit un nom non vide (1..255 caractères) compatible avec `WebcamCreate.name`."""
     if title and title.strip():
         return title.strip()[:255]
-    parts = [p.replace("-", " ").title() for p in (zone, cam_slug) if p]
+    parts = [p.replace("-", " ").replace("/", " ").title() for p in (zone, cam_slug) if p]
     if parts:
         return " - ".join(parts)[:255]
     return fallback_url[:255]
@@ -256,7 +140,7 @@ class SkapingSavoieSource(BaseWebSource):
         self.html_fallback_file = html_fallback_file
 
     def discover_candidates(self, session: requests.Session) -> list[dict]:
-        """Extrait les marqueurs Leaflet et leurs URLs associées depuis la carte Skaping."""
+        """Extrait les marqueurs et leurs URLs depuis la carte Skaping."""
         if self.html_fallback_file:
             with open(self.html_fallback_file, "r", encoding="utf-8", errors="ignore") as f:
                 html = f.read()
@@ -264,155 +148,72 @@ class SkapingSavoieSource(BaseWebSource):
             resp = session.get(MAP_URL, timeout=20)
             resp.raise_for_status()
             html = resp.text
+        return parse_map(html)
 
-        block_pattern = re.compile(
-            r"markers\[(\d+)\]\s*=\s*L\.marker\(\s*\[\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\](.*?)(?=markers\[\d+\]\s*=|\Z)",
-            re.DOTALL,
-        )
-
-        markers: list[dict] = []
-
-        for match in block_pattern.finditer(html):
-            marker_id = match.group(1)
-            lat = float(match.group(2))
-            lon = float(match.group(3))
-            body = match.group(4)
-
-            soup = BeautifulSoup(body, "html.parser")
-            iframe = soup.find("iframe")
-            embed_url = normalize_url(iframe["src"]) if iframe and iframe.get("src") else None
-
-            link = soup.find("a", href=True)
-            cam_url = normalize_url(link["href"]) if link else None
-
-            if not cam_url:
-                urls = re.findall(
-                    r"(?:https?:)?//(?:www\.)?skaping\.com/[a-zA-Z0-9_-]+/[a-zA-Z0-9_\-/]+",
-                    body,
-                )
-                if urls:
-                    cam_url = normalize_url(urls[0])
-                elif embed_url:
-                    cam_url = embed_url
-
-            if cam_url and "/camera/map" not in cam_url:
-                zone, cam_slug = parse_slugs(cam_url)
-                markers.append(
-                    {
-                        "external_id": marker_id,
-                        "lat": lat,
-                        "lon": lon,
-                        "url": cam_url,
-                        "embed_url": embed_url,
-                        "zone": zone,
-                        "cam_slug": cam_slug,
-                    }
-                )
-
-        dedup: dict[str, dict] = {}
-        for m in markers:
-            u = m["url"]
-            if u not in dedup:
-                dedup[u] = m
-            elif not is_valid_lat_lon(dedup[u].get("lat"), dedup[u].get("lon")) and is_valid_lat_lon(
-                m.get("lat"), m.get("lon")
-            ):
-                dedup[u]["lat"] = m["lat"]
-                dedup[u]["lon"] = m["lon"]
-
-        return list(dedup.values())
-
-    def accepts(self, candidate: dict) -> tuple[bool, Optional[str]]:
-        """Filtre les candidats selon la géographie et les libellés savoyards."""
-        return is_savoie_webcam(
-            lat=candidate.get("lat"),
-            lon=candidate.get("lon"),
-            labels=[
-                candidate.get("url"),
-                candidate.get("zone"),
-                candidate.get("cam_slug"),
-            ],
-        )
+    def accepts(
+        self, session: requests.Session, candidate: dict
+    ) -> tuple[bool, Optional[str]]:
+        """Garde les candidats dont les coordonnées tombent dans une commune de Savoie."""
+        lat, lon = candidate["lat"], candidate["lon"]
+        if not in_bbox(lat, lon, SAVOIE_BBOX):
+            return False, None
+        commune = commune_at(session, lat, lon)
+        if commune is None or commune["codeDepartement"] != DEPARTEMENT_CODE:
+            return False, None
+        return True, f"{commune['nom']} ({DEPARTEMENT_CODE})"
 
     def build_item(
         self, session: requests.Session, candidate: dict, reason: Optional[str]
     ) -> ScrapedItem:
         """Récupère les métadonnées HTML de la page caméra et construit un `ScrapedItem`."""
-        url = normalize_url(candidate["url"])
-        embed_url = (
-            normalize_url(candidate["embed_url"])
-            if candidate.get("embed_url")
-            else None
-        )
-        lat = float(candidate["lat"])
-        lon = float(candidate["lon"])
-        zone = candidate.get("zone")
-        cam_slug = candidate.get("cam_slug")
+        url = candidate["url"]
+        embed_url = candidate.get("embed_url")
 
         title: Optional[str] = None
         description: Optional[str] = None
-        snapshot_url = embed_url or url
+        snapshot_url: Optional[str] = None
         http_status: Optional[int] = None
-        is_reachable = False
+        error: Optional[str] = None
 
         try:
-            try:
-                resp = session.get(url, headers=DEFAULT_HEADERS, timeout=25)
-            except requests.ConnectionError:
-                resp = requests.get(url, headers=DEFAULT_HEADERS, timeout=25)
-
+            resp = session.get(url, timeout=25)
             http_status = resp.status_code
-            if http_status < 400:
-                is_reachable = True
+            if resp.ok:
                 soup = BeautifulSoup(resp.text, "html.parser")
-
-                if soup.title and soup.title.string:
-                    title = soup.title.string.strip()
-
-                og_title = soup.find("meta", property="og:title")
-                if og_title and og_title.get("content"):
-                    title = og_title["content"].strip()
-
-                meta_desc = soup.find("meta", attrs={"name": "description"}) or soup.find(
-                    "meta", property="og:description"
+                title = _meta(soup, property="og:title") or (
+                    soup.title.string.strip() if soup.title and soup.title.string else None
                 )
-                if meta_desc and meta_desc.get("content"):
-                    description = meta_desc["content"].strip()
-
-                og_image = soup.find("meta", property="og:image")
-                if og_image and og_image.get("content"):
-                    snapshot_url = normalize_url(og_image["content"])
-
+                description = _meta(soup, name="description") or _meta(
+                    soup, property="og:description"
+                )
+                og_image = _meta(soup, property="og:image")
+                snapshot_url = normalize_url(og_image) if og_image else None
         except requests.RequestException as exc:
-            err_detail = f"{type(exc).__name__}: {exc}"
-            description = f"Erreur requête: {err_detail}"
-            print(f"    [!] {url} -> {err_detail}")
-
-        display_name = _build_display_name(title, zone, cam_slug, url)
-        camera_type = _infer_camera_type(url, title)
-        angle_of_view = _infer_angle_of_view(title, description)
+            error = f"{type(exc).__name__}: {exc}"
+            logger.warning("    [!] %s -> %s", url, error)
 
         return ScrapedItem(
             source_name=self.name,
             url=url,
-            name=display_name,
-            latitude=lat,
-            longitude=lon,
+            name=_build_display_name(title, candidate.get("zone"), candidate.get("cam_slug"), url),
+            latitude=candidate["lat"],
+            longitude=candidate["lon"],
+            angle_of_view=_infer_angle_of_view(title, description),
             external_id=candidate.get("external_id"),
-            category=zone,
+            category=candidate.get("zone"),
             title=title,
             description=description,
             embed_url=embed_url,
             snapshot_url=snapshot_url,
-            camera_type=camera_type,
-            angle_of_view=angle_of_view,
-            elevation=None,
-            refresh_seconds=None,
-            comments=description,
-            integration_status_code="active" if is_reachable else "pending",
             http_status=http_status,
-            is_reachable=is_reachable,
-            is_active=is_reachable,
+            is_reachable=http_status is not None and http_status < 400,
+            error=error,
             match_reason=reason,
-            extra={"page_url": url},
         )
+
+
+def _meta(soup: BeautifulSoup, **attrs: str) -> Optional[str]:
+    """Contenu d'une balise `<meta>` (ex. `property="og:title"`), ou None."""
+    tag = soup.find("meta", attrs=attrs)
+    content = tag.get("content") if tag else None
+    return content.strip() if content and content.strip() else None

@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Optional
+
 import requests
 
 from scraper_core.models import ScrapedItem
@@ -13,7 +14,9 @@ class BaseWebSource(ABC):
         """Récupère la liste brute des éléments/URLs candidates depuis le site."""
 
     @abstractmethod
-    def accepts(self, candidate: dict) -> tuple[bool, Optional[str]]:
+    def accepts(
+        self, session: requests.Session, candidate: dict
+    ) -> tuple[bool, Optional[str]]:
         """Filtre selon les critères métier/géographiques. Retourne (accepte, motif)."""
 
     @abstractmethod
