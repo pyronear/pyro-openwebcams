@@ -1,10 +1,7 @@
 "use server";
 
 import { saveNewWebcam } from "@/features/webcams/api/createWebcam";
-import {
-  isWebcamNameUnique,
-  isWebcamUrlUnique,
-} from "@/features/webcams/api/newWebcamChecks";
+import { WebcamApiError } from "@/features/webcams/api/webcamApi";
 
 import { CreateWebcamInputs, createWebcamSchema } from "./schema";
 import { WebcamFormState } from "./types";
@@ -19,15 +16,7 @@ export async function createWebcam(
   const errors: Record<string, string[]> =
     parsed.error?.flatten().fieldErrors ?? {};
 
-  if (!(await isWebcamNameUnique(formData.get("name") as string))) {
-    errors.name = ["webcamCreation.errorMessage.nameNotUnique"];
-  }
-
-  if (!(await isWebcamUrlUnique(formData.get("url") as string))) {
-    errors.url = ["webcamCreation.errorMessage.urlNotUnique"];
-  }
-
-  if (!parsed.success || Object.keys(errors).length > 0) {
+  if (!parsed.success) {
     return {
       createWebcamForm: formData,
       errors: errors,
@@ -38,7 +27,51 @@ export async function createWebcam(
     ...parsed.data,
   };
 
-  await saveNewWebcam(data);
+  try {
+    await saveNewWebcam(data);
+  } catch (error) {
+    if (error instanceof WebcamApiError && error.status === 409) {
+      const field =
+        typeof error.detail === "object" &&
+        error.detail !== null &&
+        "detail" in error.detail
+          ? error.detail.detail
+          : undefined;
+      const duplicateField =
+        typeof field === "object" &&
+        field !== null &&
+        "field" in field &&
+        (field.field === "name" || field.field === "url")
+          ? field.field
+          : undefined;
+
+      return {
+        createWebcamForm: formData,
+        errors: duplicateField
+          ? {
+              [duplicateField]: [
+                duplicateField === "name"
+                  ? "webcamCreation.errorMessage.nameNotUnique"
+                  : "webcamCreation.errorMessage.urlNotUnique",
+              ],
+            }
+          : {},
+        formError: duplicateField
+          ? undefined
+          : "webcamCreation.errorMessage.duplicate",
+      };
+    }
+
+    if (error instanceof WebcamApiError && error.status === 422) {
+      return {
+        createWebcamForm: formData,
+        errors: {},
+        formError: "webcamCreation.errorMessage.invalidSubmission",
+      };
+    }
+
+    throw error;
+  }
 
   return { success: true };
 }

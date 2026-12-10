@@ -27,6 +27,8 @@
       "nameNotUnique": "Ce nom de webcam est déjà utilisé",
       "urlNotUnique": "Cette URL de webcam a déjà été enregistrée",
       "urlInvalid": "L'URL est invalide",
+      "duplicate": "Une webcam avec ce nom ou cette URL existe déjà",
+      "invalidSubmission": "Les données envoyées pour cette webcam sont invalides",
       "angleOfViewPositive": "L'angle de vue doit être positif"
     }
   }

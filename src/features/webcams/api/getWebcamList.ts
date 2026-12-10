@@ -1,10 +1,9 @@
 import "server-only";
 
-import prisma from "@/lib/prisma";
+import { WebcamWithStatus } from "@/types/webcam-types";
 
-export async function getWebcamList() {
-  return await prisma.webcam.findMany({
-    include: { integrationStatus: true },
-    orderBy: { name: "asc" },
-  });
+import { getApi } from "./webcamApi";
+
+export async function getWebcamList(): Promise<WebcamWithStatus[]> {
+  return getApi("/api/v1/webcams");
 }

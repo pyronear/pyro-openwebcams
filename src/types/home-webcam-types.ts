@@ -14,3 +14,9 @@ export type HomeWebcam = {
   name: string;
   url: string | null;
 };
+
+export type HomeWebcamData = {
+  integratedPercentage: number;
+  totalWebcams: number;
+  webcams: HomeWebcam[];
+};

@@ -22,7 +22,6 @@ export default [
       "node_modules/**",
       "public/**",
       "**/migrations/**",
-      "**/prisma/generated/**",
     ],
   },
   ...compat.extends(
