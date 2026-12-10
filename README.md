@@ -2,13 +2,38 @@
 
 Identify and implement Pyronear early detection of wildfires using as many open webcams as possible.
 
-## Backend API
+## Architecture
 
-The webcam API is a separate FastAPI service in [`backend/`](backend/README.md).
-Run it with the instructions in that README and set `FASTAPI_URL` in the
-repository root environment for Next.js. PostgreSQL credentials are configured
-only in `backend/.env`. Existing Prisma SQL migrations are retained as history;
-Alembic manages schema changes going forward.
+The project has two parts that run side by side:
+
+- **Frontend**: Next.js app at the repository root (Node.js, npm, TypeScript).
+- **Backend**: FastAPI service in [`backend/`](backend/README.md) (Python, SQLAlchemy, Alembic, PostgreSQL).
+
+Next.js never talks to the database: it calls the backend server-to-server through `FASTAPI_URL`.
+
+## Quick start
+
+Prerequisites: [Node.js](https://nodejs.org/) (LTS, with npm), [uv](https://docs.astral.sh/uv/getting-started/installation/) and a PostgreSQL database (for example `docker run -d --name pyro-openwebcams-db -e POSTGRES_USER=pyro -e POSTGRES_PASSWORD=pyro -e POSTGRES_DB=pyro_openwebcams -p 5432:5432 postgres:16-alpine`). You do not need to install Python yourself: uv installs the right version.
+
+```bash
+# 1. Install dependencies
+npm install
+npm run backend:install
+
+# 2. Configure the environment
+cp .env.example .env                  # FASTAPI_URL for Next.js
+cp backend/.env.example backend/.env  # then set DATABASE_URL
+
+# 3. Create the schema and the sample data
+npm run backend:migrate
+npm run backend:seed
+
+# 4. Run the backend and the frontend (two terminals)
+npm run backend:dev   # http://127.0.0.1:8000/docs
+npm run dev           # http://localhost:3000
+```
+
+These commands work the same on Windows, macOS and Linux.
 
 ## License
 
@@ -54,12 +79,6 @@ First, run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -82,10 +101,11 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 "prepare": "husky",
 "test": "jest",
 "test:watch": "jest --watch",
-"backend:dev": "cd backend && .venv/bin/uvicorn app.main:app --reload --env-file .env",
-"backend:test": "cd backend && .venv/bin/python -m pytest",
-"backend:migrate": "cd backend && .venv/bin/alembic upgrade head",
-"backend:seed": "cd backend && .venv/bin/python -m app.seed"
+"backend:install": "uv sync --directory backend",
+"backend:dev": "uv run --directory backend uvicorn app.main:app --reload",
+"backend:test": "uv run --directory backend pytest",
+"backend:migrate": "uv run --directory backend alembic upgrade head",
+"backend:seed": "uv run --directory backend python -m app.seed"
 ```
 
 ## Project Structure 📁
@@ -109,7 +129,6 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 ├── package.json                # Project dependencies and scripts
 ├── postcss.config.mjs          # PostCSS configuration file
 ├── backend                     # FastAPI API, SQLAlchemy models and Alembic migrations
-├── prisma/migrations           # Historical SQL migrations from the Prisma backend
 ├── public                      # Public assets directory
 ├── src                         # Source code directory
 │   ├── app                     # Main application folder
@@ -346,66 +365,6 @@ This project uses the `next-intl` library for internationalization (i18n). Below
    ```
 
 By following these steps, you can set up and use i18n in your Next.js project to support multiple languages.
-
----
-
-### Prisma migrations (historical)
-
-The old Prisma migration commands below are no longer used. Existing SQL
-migrations are retained as history; Alembic manages new databases and future
-schema changes. Read [`backend/README.md`](backend/README.md) before migrating
-an existing database. Do not manage the same database with both migration tools.
-
-```sh
-# Set up a new Prisma project
-$ prisma init
-# Generate artifacts (e.g. Prisma Client)
-$ prisma generate
-# Browse your data
-$ prisma studio
-# Create migrations from your Prisma schema, apply them to the database, generate artifacts (e.g. Prisma Client)
-$ prisma migrate dev
-# Pull the schema from an existing database, updating the Prisma schema
-$ prisma db pull
-# Push the Prisma schema state to the database
-$ prisma db push
-# Validate your Prisma schema
-$ prisma validate
-# Format your Prisma schema
-$ prisma format
-# Display Prisma version info
-$ prisma version
-# Display Prisma debug info
-$ prisma debug
-```
-
-#### Getting started with Prisma Migrate
-
-##### Customizing migrations
-
-In some scenarios, you need to edit a migration file before you apply it. For example, to change the direction of a 1-1 relation (moving the foreign key from one side to another) without data loss, you need to move data as part of the migration - this SQL is not part of the default migration, and must be written by hand.
-
-This guide explains how to edit migration files and gives some examples of use cases where you may want to do this.
-
-###### How to edit a migration file
-
-To edit a migration file before applying it, the general procedure is the following:
-
-1. Make a schema change that requires custom SQL (for example, to preserve existing data)
-
-2. Create a draft migration using:
-
-   `npx prisma migrate dev --create-only`
-
-3. Modify the generated SQL file.
-
-4. Apply the modified SQL by running:
-
-   `npx prisma migrate dev`
-
-###### [Example: Rename a field](https://www.prisma.io/docs/orm/prisma-migrate/workflows/customizing-migrations#example-rename-a-field)
-
-###### [Example: Change the direction of a 1-1 relation](https://www.prisma.io/docs/orm/prisma-migrate/workflows/customizing-migrations#example-change-the-direction-of-a-1-1-relation)
 
 ---
 

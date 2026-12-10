@@ -1,5 +1,4 @@
 # Custom .gitignore part for this project
-generated/
 backend/.venv/
 backend/.env
 backend/__pycache__/

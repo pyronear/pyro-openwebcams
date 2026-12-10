@@ -31,9 +31,6 @@
   // i18n
   "i18n-ally.localesPaths": ["messages"],
 
-  "[prisma]": {
-    "editor.defaultFormatter": "Prisma.prisma"
-  },
   "typescript.tsdk": "node_modules/typescript/lib",
   "i18n-ally.keystyle": "nested"
 }
