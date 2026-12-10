@@ -1,63 +1,77 @@
-# Scraper Webcams Savoie
+# Scraper de webcams
 
-Script de collecte et de synchronisation des webcams de Savoie (73) depuis Skaping vers la base PostgreSQL du projet.
+Cherche des webcams publiques sur des sites tiers et les propose au backend
+(`POST /api/v1/webcams`). La première source est **Skaping**, filtrée sur la
+**Savoie (73)**.
+
+Le scraper n'écrit jamais directement en base : il passe par l'API, qui valide
+les données et crée chaque webcam en `COMMUNAUTAIRE` / `EVALUATION`. Elle reste
+donc à valider par un humain, et une webcam déjà connue (même nom ou même URL)
+est refusée avec un 409 : on peut relancer le scraper sans risque.
 
 ## Prérequis
 
-- Python 3.11+
-- Base PostgreSQL configurée avec les tables `"Webcam"` et `"IntegrationStatus"`
-- Fichier `.env` à la racine du projet parent contenant `DATABASE_URL` :
-
-```env
-DATABASE_URL="postgresql://user:password@localhost:5432/nom_de_la_base"
-```
-
-## Installation
-
-Depuis le dossier `scrapping` :
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-Si PowerShell bloque l'activation du venv :
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (comme pour le backend)
+- Le backend lancé, avec les statuts d'intégration en base (`npm run backend:seed`)
 
 ## Utilisation
 
-Activer l'environnement virtuel puis lancer le scraper depuis `scrapping/src` :
+Depuis la racine du dépôt :
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-cd src
-python run_savoie.py
+```sh
+npm run scrapping:install      # uv sync : crée .venv et installe les dépendances
+npm run scrapping:savoie       # scrape et envoie au backend ($FASTAPI_URL, sinon http://127.0.0.1:8000)
+npm run scrapping:test         # pytest, sans réseau
 ```
 
-Le script :
+Ou depuis ce dossier :
 
-1. Récupère les candidats depuis la carte Skaping.
-2. Filtre les webcams situées en Savoie (polygone géographique + liste des communes/stations).
-3. Vérifie l'accessibilité de chaque caméra et extrait ses métadonnées.
-4. Insère ou met à jour les entrées dans PostgreSQL (`"Webcam"`) et exporte un aperçu dans `savoie_cameras.json`.
+```sh
+uv sync
+uv run python src/run_savoie.py --dry-run          # scrape sans rien envoyer
+uv run python src/run_savoie.py --api-url http://127.0.0.1:8000
+uv run python src/run_savoie.py --help             # toutes les options
+uv run pytest
+```
+
+Les webcams trouvées sont aussi exportées dans `savoie_cameras.json`
+(ignoré par git).
+
+## Fonctionnement
+
+1. Lit la carte <https://www.skaping.com/camera/map> et associe chaque marqueur
+   (coordonnées) à l'URL de sa caméra. Une même caméra publiée sous plusieurs
+   URLs (vue `/video`, `/photo`, version traduite...) n'est gardée qu'une fois.
+2. Garde les points situés en Savoie : un rectangle englobant élimine d'abord,
+   sans réseau, les points lointains, puis
+   [geo.api.gouv.fr](https://geo.api.gouv.fr/decoupage-administratif/communes)
+   donne la commune et son département.
+3. Ouvre la page de chaque caméra (une par seconde) pour lire son titre et sa
+   description. Les pages inaccessibles ne sont pas envoyées.
+4. Envoie chaque webcam au backend.
+
+Le scraper s'annonce avec son propre User-Agent, qui renvoie vers ce dépôt.
+Le `robots.txt` de Skaping autorise les pages caméra.
 
 ## Structure
 
 ```text
 scrapping/
-├── .venv/
-├── requirements.txt
-└── src/
-    ├── run_savoie.py              # Point d'entrée
-    ├── scraper_core/
-    │   ├── engine.py              # Orchestration du scraping
-    │   ├── models.py              # Modèle de données ScrapedItem
-    │   └── pg_storage.py          # Persistance PostgreSQL
-    └── sources/
-        ├── base.py                # Interface des sources
-        └── skaping_savoie.py      # Adaptateur et filtre Savoie pour Skaping
+├── pyproject.toml / uv.lock       # dépendances (uv)
+├── src/
+│   ├── run_savoie.py              # point d'entrée (options en ligne de commande)
+│   ├── scraper_core/
+│   │   ├── engine.py              # orchestration : découverte, filtre, envoi
+│   │   ├── models.py              # ScrapedItem
+│   │   └── api_store.py           # envoi au backend (et mode dry run)
+│   └── sources/
+│       ├── base.py                # interface des sources
+│       └── skaping_savoie.py      # Skaping, filtré sur la Savoie
+└── tests/
 ```
+
+## Ajouter une source
+
+Créer une classe qui hérite de `BaseWebSource` dans `src/sources/` et
+implémente `discover_candidates`, `accepts` et `build_item`, puis un point
+d'entrée sur le modèle de `run_savoie.py`.
