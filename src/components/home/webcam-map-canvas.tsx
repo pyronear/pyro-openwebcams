@@ -13,11 +13,9 @@ import { HomeWebcam } from "@/types/home-webcam-types";
 
 const FRANCE_CENTER: LatLngExpression = [46.603354, 1.888334];
 const FRANCE_ZOOM = 6;
-const MAP_TILE_URL =
-  "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+const MAP_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const MAP_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ' +
-  '&copy; <a href="https://carto.com/attributions">CARTO</a>';
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 const markerIcon = new Icon({
   iconRetinaUrl:
