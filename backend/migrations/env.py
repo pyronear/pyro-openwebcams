@@ -25,6 +25,13 @@ config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 target_metadata = Base.metadata
 
+# Tables left by the former Prisma backend that Alembic must not manage.
+IGNORED_TABLES = {"_prisma_migrations"}
+
+
+def include_name(name, type_, parent_names) -> bool:
+    return not (type_ == "table" and name in IGNORED_TABLES)
+
 
 def run_migrations_offline() -> None:
     context.configure(
@@ -33,6 +40,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
+        include_name=include_name,
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -49,6 +57,7 @@ def run_migrations_online() -> None:
             connection=connection,
             target_metadata=target_metadata,
             compare_type=True,
+            include_name=include_name,
         )
         with context.begin_transaction():
             context.run_migrations()

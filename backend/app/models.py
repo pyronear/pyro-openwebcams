@@ -1,7 +1,7 @@
 from enum import Enum
 
 from sqlalchemy import Enum as SqlEnum
-from sqlalchemy import Double, ForeignKey, Integer, Text
+from sqlalchemy import Double, ForeignKey, Index, Integer, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -23,9 +23,14 @@ camera_type_enum = SqlEnum(
 
 class IntegrationStatus(Base):
     __tablename__ = "IntegrationStatus"
+    # Uniqueness is a unique index (not a constraint) named like the one Prisma
+    # created, so databases created by Prisma and by Alembic are identical.
+    __table_args__ = (
+        Index("IntegrationStatus_code_key", "code", unique=True),
+    )
 
     id: Mapped[str] = mapped_column(Text, primary_key=True)
-    code: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    code: Mapped[str] = mapped_column(Text, nullable=False)
     label_key: Mapped[str] = mapped_column("labelKey", Text, nullable=False)
 
     webcams: Mapped[list["Webcam"]] = relationship(
@@ -35,10 +40,14 @@ class IntegrationStatus(Base):
 
 class Webcam(Base):
     __tablename__ = "Webcam"
+    __table_args__ = (
+        Index("Webcam_name_key", "name", unique=True),
+        Index("Webcam_url_key", "url", unique=True),
+    )
 
     id: Mapped[str] = mapped_column(Text, primary_key=True)
-    name: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
-    url: Mapped[str | None] = mapped_column(Text, unique=True)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    url: Mapped[str | None] = mapped_column(Text)
     camera_type: Mapped[CameraType] = mapped_column(
         "cameraType", camera_type_enum, nullable=False
     )
