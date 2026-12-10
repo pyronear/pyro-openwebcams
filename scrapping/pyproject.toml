@@ -1,0 +1,23 @@
+[project]
+name = "pyro-openwebcams-scrapping"
+version = "0.1.0"
+description = "Finds public webcams on third-party sites and submits them to the Pyronear Open Webcams API"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.12,<5",
+    "requests>=2.32,<3",
+    "urllib3>=2,<3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+]
+
+[tool.uv]
+# This is an application, not a library: do not build or install it as a package.
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

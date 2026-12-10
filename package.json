@@ -18,7 +18,10 @@
     "backend:dev": "uv run --directory backend uvicorn app.main:app --reload",
     "backend:test": "uv run --directory backend pytest",
     "backend:migrate": "uv run --directory backend alembic upgrade head",
-    "backend:seed": "uv run --directory backend python -m app.seed"
+    "backend:seed": "uv run --directory backend python -m app.seed",
+    "scrapping:install": "uv sync --directory scrapping",
+    "scrapping:savoie": "uv run --directory scrapping python src/run_savoie.py",
+    "scrapping:test": "uv run --directory scrapping pytest"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

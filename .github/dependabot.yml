@@ -13,3 +13,7 @@ updates:
     directory: "/backend"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "uv"
+    directory: "/scrapping"
+    schedule:
+      interval: "weekly"
