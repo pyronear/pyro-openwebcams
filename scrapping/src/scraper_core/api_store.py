@@ -9,8 +9,8 @@ WEBCAMS_PATH = "/api/v1/webcams"
 
 class SubmitOutcome(StrEnum):
     CREATED = "créée"
-    DUPLICATE_URL = "déjà en base (même url)"
-    DUPLICATE_NAME = "nom déjà pris par une autre webcam"
+    DUPLICATE_URL = "déjà en base (même URL)"
+    DUPLICATE_NAME = "déjà en base (même nom)"
     SKIPPED = "non envoyée (dry run)"
 
 
