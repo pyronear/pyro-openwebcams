@@ -20,8 +20,9 @@ Depuis la racine du dépôt :
 
 ```sh
 npm run scrapping:install           # uv sync : crée .venv et installe les dépendances
-npm run scrapping:savoie            # scrape Skaping et envoie au backend ($FASTAPI_URL, sinon http://127.0.0.1:8000)
+npm run scrapping:skaping           # scrape Skaping et envoie au backend ($FASTAPI_URL, sinon http://127.0.0.1:8000)
 npm run scrapping:france-montagnes  # scrape France Montagnes et envoie au backend
+npm run scrapping:savoie            # lance les deux scrapers Savoie (Skaping puis France Montagnes)
 npm run scrapping:test              # pytest, sans réseau
 ```
 
@@ -29,14 +30,14 @@ Ou depuis ce dossier :
 
 ```sh
 uv sync
-uv run python src/run_savoie.py --dry-run             # scrape Skaping sans rien envoyer
+uv run python src/run_skaping.py --dry-run            # scrape Skaping sans rien envoyer
 uv run python src/run_france_montagnes.py --dry-run   # scrape France Montagnes sans rien envoyer
-uv run python src/run_savoie.py --api-url http://127.0.0.1:8000
-uv run python src/run_savoie.py --help                # toutes les options
+uv run python src/run_skaping.py --api-url http://127.0.0.1:8000
+uv run python src/run_skaping.py --help               # toutes les options
 uv run pytest
 ```
 
-Les webcams trouvées sont aussi exportées dans `savoie_cameras.json` ou
+Les webcams trouvées sont aussi exportées dans `skaping_savoie_cameras.json` ou
 `france_montagnes_savoie_cameras.json` (ignorés par git).
 
 ## Fonctionnement
@@ -75,7 +76,7 @@ Le `robots.txt` de France Montagnes autorise l'ensemble des pages publiques.
 scrapping/
 ├── pyproject.toml / uv.lock             # dépendances (uv)
 ├── src/
-│   ├── run_savoie.py                    # point d'entrée Skaping
+│   ├── run_skaping.py                   # point d'entrée Skaping
 │   ├── run_france_montagnes.py          # point d'entrée France Montagnes
 │   ├── scraper_core/
 │   │   ├── engine.py                    # orchestration : découverte, filtre, envoi
@@ -93,4 +94,4 @@ scrapping/
 
 Créer une classe qui hérite de `BaseWebSource` dans `src/sources/` et
 implémente `discover_candidates`, `accepts` et `build_item`, puis un point
-d'entrée sur le modèle de `run_savoie.py`.
+d'entrée sur le modèle de `run_skaping.py`.

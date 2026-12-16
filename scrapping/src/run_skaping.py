@@ -25,7 +25,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--export",
-        default="savoie_cameras.json",
+        default="skaping_savoie_cameras.json",
         help="Fichier JSON où exporter les webcams trouvées (défaut : %(default)s)",
     )
     parser.add_argument(

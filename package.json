@@ -20,8 +20,9 @@
     "backend:migrate": "uv run --directory backend alembic upgrade head",
     "backend:seed": "uv run --directory backend python -m app.seed",
     "scrapping:install": "uv sync --directory scrapping",
-    "scrapping:savoie": "uv run --directory scrapping python src/run_savoie.py",
+    "scrapping:skaping": "uv run --directory scrapping python src/run_skaping.py",
     "scrapping:france-montagnes": "uv run --directory scrapping python src/run_france_montagnes.py",
+    "scrapping:savoie": "npm run scrapping:skaping && npm run scrapping:france-montagnes",
     "scrapping:test": "uv run --directory scrapping pytest"
   },
   "dependencies": {
