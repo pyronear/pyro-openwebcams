@@ -108,7 +108,9 @@ def create_webcam(
         latitude=payload.latitude,
         longitude=payload.longitude,
         elevation=payload.elevation,
-        refresh_seconds=payload.refreshSeconds,
+        refresh_minutes=payload.refreshMinutes,
+        media_type=payload.mediaType,
+        activity_status=payload.activityStatus,
         integration_status=evaluation_status,
     )
     db.add(webcam)

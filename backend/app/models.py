@@ -14,10 +14,32 @@ class CameraType(str, Enum):
     COMMUNAUTAIRE = "COMMUNAUTAIRE"
 
 
+class MediaType(str, Enum):
+    """What the webcam publishes."""
+
+    IMAGE = "IMAGE"  # still pictures taken at a fixed interval
+    VIDEO = "VIDEO"  # short clips recorded at a fixed interval
+    LIVE = "LIVE"  # continuous live stream: no refresh interval
+
+
+class ActivityStatus(str, Enum):
+    """Whether the webcam still publishes, from the age of its latest media."""
+
+    ACTIVE = "ACTIVE"  # latest media less than 1 day old
+    SUSPECTED_INACTIVE = "SUSPECTED_INACTIVE"  # latest media 1 to 10 days old
+    INACTIVE = "INACTIVE"  # latest media more than 10 days old
+
+
+def _enum_values(enum_type: type[Enum]) -> list[str]:
+    return [item.value for item in enum_type]
+
+
 camera_type_enum = SqlEnum(
-    CameraType,
-    name="CameraType",
-    values_callable=lambda enum_type: [item.value for item in enum_type],
+    CameraType, name="CameraType", values_callable=_enum_values
+)
+media_type_enum = SqlEnum(MediaType, name="MediaType", values_callable=_enum_values)
+activity_status_enum = SqlEnum(
+    ActivityStatus, name="ActivityStatus", values_callable=_enum_values
 )
 
 
@@ -57,7 +79,13 @@ class Webcam(Base):
     elevation: Mapped[int | None] = mapped_column(Integer)
     latitude: Mapped[float] = mapped_column(Double, nullable=False)
     longitude: Mapped[float] = mapped_column(Double, nullable=False)
-    refresh_seconds: Mapped[int | None] = mapped_column("refreshSeconds", Integer)
+    refresh_minutes: Mapped[int | None] = mapped_column("refreshMinutes", Integer)
+    media_type: Mapped[MediaType | None] = mapped_column(
+        "mediaType", media_type_enum
+    )
+    activity_status: Mapped[ActivityStatus | None] = mapped_column(
+        "activityStatus", activity_status_enum
+    )
     comments: Mapped[str | None] = mapped_column(Text)
     integration_status_id: Mapped[str] = mapped_column(
         "integrationStatusId",

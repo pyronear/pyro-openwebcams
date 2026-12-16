@@ -1,6 +1,6 @@
 from pydantic import AnyUrl, BaseModel, ConfigDict, Field
 
-from app.models import CameraType
+from app.models import ActivityStatus, CameraType, MediaType
 
 
 class IntegrationStatusRead(BaseModel):
@@ -20,7 +20,11 @@ class WebcamRead(BaseModel):
     elevation: int | None
     latitude: float
     longitude: float
-    refreshSeconds: int | None = Field(validation_alias="refresh_seconds")
+    refreshMinutes: int | None = Field(validation_alias="refresh_minutes")
+    mediaType: MediaType | None = Field(validation_alias="media_type")
+    activityStatus: ActivityStatus | None = Field(
+        validation_alias="activity_status"
+    )
     comments: str | None
     integrationStatus: IntegrationStatusRead = Field(
         validation_alias="integration_status"
@@ -56,6 +60,9 @@ class WebcamCreate(BaseModel):
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     elevation: int | None = None
-    refreshSeconds: int | None = None
+    refreshMinutes: int | None = Field(default=None, gt=0)
+    mediaType: MediaType | None = None
+    activityStatus: ActivityStatus | None = None
 
     model_config = ConfigDict(str_strip_whitespace=True)
+

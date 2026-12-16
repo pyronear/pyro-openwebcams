@@ -91,13 +91,18 @@ def test_create_webcam_and_list(client):
             "latitude": 45,
             "longitude": 5,
             "elevation": 100,
-            "refreshSeconds": 60,
+            "refreshMinutes": 10,
+            "mediaType": "IMAGE",
+            "activityStatus": "SUSPECTED_INACTIVE",
         },
     )
 
     assert response.status_code == 201
     created = response.json()
     assert created["cameraType"] == "COMMUNAUTAIRE"
+    assert created["refreshMinutes"] == 10
+    assert created["mediaType"] == "IMAGE"
+    assert created["activityStatus"] == "SUSPECTED_INACTIVE"
     assert created["integrationStatus"]["code"] == "EVALUATION"
     assert len(created["id"]) == 32
 
@@ -190,3 +195,20 @@ def test_invalid_coordinates_are_rejected(client):
     )
 
     assert response.status_code == 422
+
+
+def test_refresh_minutes_must_be_positive(client):
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "zero-refresh-cam",
+            "url": "https://example.org/camera",
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+            "refreshMinutes": 0,
+        },
+    )
+
+    assert response.status_code == 422
+
