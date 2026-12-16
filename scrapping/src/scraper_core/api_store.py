@@ -23,7 +23,9 @@ def to_webcam_create(item: ScrapedItem) -> dict:
         "latitude": item.latitude,
         "longitude": item.longitude,
         "elevation": item.elevation,
-        "refreshSeconds": item.refresh_seconds,
+        "refreshMinutes": item.refresh_minutes,
+        "mediaType": item.media_type,
+        "activityStatus": item.activity_status,
     }
 
 

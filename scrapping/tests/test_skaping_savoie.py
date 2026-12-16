@@ -1,9 +1,15 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from fakes import FakeSession, make_response
+from scraper_core.media_timing import MediaType
 from sources.skaping_savoie import (
     SkapingSavoieSource,
     normalize_url,
     parse_map,
+    parse_media_type,
     parse_slugs,
+    parse_snapshot_url,
 )
 
 
@@ -123,3 +129,82 @@ def test_build_item_marks_unreachable_pages():
     assert not item.is_reachable
     assert item.http_status == 404
     assert item.name == "Zone - Cam"
+
+
+def test_parse_media_type():
+    assert parse_media_type('"player":{"mediaTypes":["image"]}') == MediaType.IMAGE
+    assert parse_media_type('"mediaTypes":["video"]') == MediaType.VIDEO
+    assert parse_media_type('"mediaTypes":["frame"]') == MediaType.LIVE
+    assert parse_media_type('"mediaTypes":["video","image"]') == MediaType.IMAGE
+    assert parse_media_type("<html></html>") is None
+
+
+def test_parse_snapshot_url_handles_photos_and_videos():
+    base = "https://skaping.s3.gra.io.cloud.ovh.net/grand-lac/grand-port"
+    paris = ZoneInfo("Europe/Paris")
+
+    assert parse_snapshot_url(f"{base}/2026/12/16/large/12-00.jpg") == (
+        base,
+        "large/",
+        datetime(2026, 12, 16, 12, 0, tzinfo=paris),
+    )
+    assert parse_snapshot_url(f"{base}/2026/12/16/11-51.jpg") == (
+        base,
+        "",
+        datetime(2026, 12, 16, 11, 51, tzinfo=paris),
+    )
+    assert parse_snapshot_url("https://cdn.example.org/live/thumbnail.jpg") is None
+
+
+def camera_page(media_types: str, og_image: str) -> str:
+    return (
+        f'<html><head><meta property="og:image" content="{og_image}"></head>'
+        f'<body><script>var config = {{"player":{{"mediaTypes":{media_types}}}}};'
+        "</script></body></html>"
+    )
+
+
+def test_build_item_measures_refresh_and_activity_of_a_photo_webcam():
+    base = "https://skaping.s3.gra.io.cloud.ovh.net/valmorel/col"
+    published = {f"{base}/2026/12/16/large/{t}.jpg" for t in ("11-30", "11-45", "12-00")}
+    session = FakeSession(
+        get=lambda url, params: make_response(
+            200, text=camera_page('["image"]', f"{base}/2026/12/16/large/12-00.jpg")
+        ),
+        head=lambda url: make_response(200 if url in published else 403),
+    )
+    source = SkapingSavoieSource(
+        probe_delay_seconds=0,
+        now=lambda: datetime(2026, 12, 16, 12, 20, tzinfo=ZoneInfo("Europe/Paris")),
+    )
+    candidate = {"url": "https://www.skaping.com/valmorel/col", "lat": 45.4, "lon": 6.4}
+
+    item = source.build_item(session, candidate, None)
+
+    assert item.media_type == "IMAGE"
+    assert item.refresh_intervals == [15, 15]
+    assert item.refresh_minutes == 15
+    assert item.activity_status == "ACTIVE"
+    assert item.last_media_at == "2026-12-16T12:00:00+01:00"
+
+
+def test_build_item_keeps_no_refresh_for_a_live_stream():
+    thumbnail = "https://cdn.example.org/live/thumbnail.jpg"
+    session = FakeSession(
+        get=lambda url, params: make_response(200, text=camera_page('["frame"]', thumbnail)),
+        head=lambda url: make_response(
+            200, headers={"Last-Modified": "Wed, 02 Dec 2026 10:00:00 GMT"}
+        ),
+    )
+    source = SkapingSavoieSource(
+        probe_delay_seconds=0,
+        now=lambda: datetime(2026, 12, 16, 12, 0, tzinfo=ZoneInfo("Europe/Paris")),
+    )
+    candidate = {"url": "https://www.skaping.com/chambery/live", "lat": 45.5, "lon": 5.9}
+
+    item = source.build_item(session, candidate, None)
+
+    assert item.media_type == "LIVE"
+    assert item.refresh_minutes is None
+    assert item.activity_status == "INACTIVE"  # vignette figée depuis 14 jours
+    assert session.calls == [("GET", candidate["url"]), ("HEAD", thumbnail)]

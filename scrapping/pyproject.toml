@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "beautifulsoup4>=4.12,<5",
     "requests>=2.32,<3",
+    "tzdata>=2024.1",
     "urllib3>=2,<3",
 ]
 

@@ -102,6 +102,9 @@ def test_api_store_maps_conflicts_and_sends_webcam_create_payload():
             "latitude": 45.5,
             "longitude": 6.5,
             "elevation": None,
-            "refreshSeconds": None,
+            "refreshMinutes": None,
+            "mediaType": None,
+            "activityStatus": None,
         },
     )
+
