@@ -3,6 +3,7 @@ import logging
 import os
 
 from scraper_core.api_store import ApiWebcamStore, DryRunStore
+from scraper_core.carbon import track_emissions
 from scraper_core.engine import ScraperEngine
 from sources.france_montagnes_savoie import FranceMontagnesSavoieSource
 
@@ -48,7 +49,8 @@ def main() -> None:
     store = DryRunStore() if args.dry_run else ApiWebcamStore(args.api_url)
     source = FranceMontagnesSavoieSource(html_fallback_file=args.html)
     engine = ScraperEngine(source=source, store=store, delay_seconds=args.delay)
-    engine.run(export_json_path=args.export)
+    with track_emissions():
+        engine.run(export_json_path=args.export)
 
 
 if __name__ == "__main__":

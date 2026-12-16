@@ -8,6 +8,7 @@ __pycache__/
 backend/.env
 backend/*.db
 backend/emissions/*.csv
+scrapping/emissions/*.csv
 
 # Scraper output
 scrapping/**/*_cameras.json
