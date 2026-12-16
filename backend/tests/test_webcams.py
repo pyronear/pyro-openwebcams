@@ -274,3 +274,64 @@ def test_patch_unknown_webcam_returns_404(client):
     )
 
     assert response.status_code == 404
+
+
+def test_url_is_stored_normalized(client):
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "community-cam-01",
+            "url": "HTTPS://Example.org/camera/",
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["url"] == "https://example.org/camera"
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "https://example.org/camera/",
+        "http://example.org/camera",
+        "https://EXAMPLE.org/camera",
+    ],
+)
+def test_url_variants_are_duplicates(client, variant):
+    webcam = create_camera(client)
+
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "another-name",
+            "url": variant,
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["field"] == "url"
+    assert response.json()["detail"]["id"] == webcam["id"]
+
+
+def test_url_is_checked_before_name(client):
+    create_camera(client)
+
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "community-cam-01",
+            "url": "https://example.org/camera",
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["field"] == "url"

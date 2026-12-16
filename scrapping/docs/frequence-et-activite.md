@@ -107,7 +107,11 @@ Les écarts mesurés et la date du dernier média sont gardés dans l'export JSO
 ## Mise à jour des webcams déjà en base
 
 L'API refuse les doublons (`POST /api/v1/webcams` répond 409) et indique alors
-la webcam existante : son `id` et son `url`. Le scraper :
+la webcam existante : son `id` et son `url`. Elle compare d'abord l'URL, puis le
+nom. L'URL est normalisée avant d'être comparée et enregistrée : schéma et domaine
+en minuscules, sans port par défaut ni `/` final. `http` et `https` désignent la
+même webcam, mais le schéma envoyé est conservé, car certaines webcams ne sont
+servies qu'en `http`. Le scraper :
 
 - si c'est la même caméra (même URL) : met à jour la fréquence, la nature et
   l'activité avec `PATCH /api/v1/webcams/{id}` ;

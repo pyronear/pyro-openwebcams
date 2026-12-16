@@ -16,6 +16,7 @@ from app.schemas import (
     WebcamRead,
     WebcamUpdate,
 )
+from app.urls import normalize_webcam_url, url_variants
 
 router = APIRouter(prefix="/api/v1/webcams", tags=["webcams"])
 HOME_STATUS_CODES = {"INTEGRATED", "EVALUATION", "REJECTED"}
@@ -84,13 +85,14 @@ def get_home_data(db: Session = Depends(get_db)) -> HomeDataRead:
 def create_webcam(
     payload: WebcamCreate, db: Session = Depends(get_db)
 ) -> Webcam:
-    url = str(payload.url)
+    url = normalize_webcam_url(str(payload.url))
 
+    # The URL is checked first: it identifies the camera, the name is a label.
     # The conflict names the existing webcam (id and url), so that a client can
     # tell whether it is the same camera and update it with PATCH.
     for field, condition in (
+        ("url", Webcam.url.in_(url_variants(url))),
         ("name", Webcam.name == payload.name),
-        ("url", Webcam.url == url),
     ):
         existing = db.execute(
             select(Webcam.id, Webcam.url).where(condition)
