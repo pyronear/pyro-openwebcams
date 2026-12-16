@@ -129,10 +129,11 @@ def test_duplicate_name_returns_conflict(client):
     )
 
     assert response.status_code == 409
-    assert response.json()["detail"] == {
-        "code": "duplicate",
-        "field": "name",
-    }
+    detail = response.json()["detail"]
+    assert detail["code"] == "duplicate"
+    assert detail["field"] == "name"
+    assert detail["url"] == "https://example.org/camera"
+    assert len(detail["id"]) == 32
 
 
 def test_home_summary_counts_only_supported_statuses(client):
@@ -212,3 +213,64 @@ def test_refresh_minutes_must_be_positive(client):
 
     assert response.status_code == 422
 
+
+def create_camera(client) -> dict:
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "community-cam-01",
+            "url": "https://example.org/camera",
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+            "refreshMinutes": 10,
+            "mediaType": "IMAGE",
+        },
+    )
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_patch_updates_only_the_fields_sent(client):
+    webcam = create_camera(client)
+
+    response = client.patch(
+        f"/api/v1/webcams/{webcam['id']}",
+        json={"activityStatus": "INACTIVE"},
+    )
+
+    assert response.status_code == 200
+    updated = response.json()
+    assert updated["activityStatus"] == "INACTIVE"
+    assert updated["refreshMinutes"] == 10
+    assert updated["mediaType"] == "IMAGE"
+
+
+def test_patch_null_clears_a_value(client):
+    webcam = create_camera(client)
+
+    response = client.patch(
+        f"/api/v1/webcams/{webcam['id']}",
+        json={"refreshMinutes": None, "mediaType": "LIVE"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["refreshMinutes"] is None
+    assert response.json()["mediaType"] == "LIVE"
+
+
+def test_patch_rejects_other_fields_and_invalid_values(client):
+    webcam = create_camera(client)
+    url = f"/api/v1/webcams/{webcam['id']}"
+
+    assert client.patch(url, json={"name": "renamed"}).status_code == 422
+    assert client.patch(url, json={"refreshMinutes": 0}).status_code == 422
+    assert client.get("/api/v1/webcams").json()[0]["name"] == "community-cam-01"
+
+
+def test_patch_unknown_webcam_returns_404(client):
+    response = client.patch(
+        "/api/v1/webcams/unknown", json={"activityStatus": "ACTIVE"}
+    )
+
+    assert response.status_code == 404

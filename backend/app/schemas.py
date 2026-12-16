@@ -66,3 +66,17 @@ class WebcamCreate(BaseModel):
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
+
+class WebcamUpdate(BaseModel):
+    """Partial update of the fields a scraper measures on a known webcam.
+
+    Only the fields present in the request are changed; an explicit null clears
+    a value. Identity, position and integration status cannot be changed here,
+    and any other field is rejected.
+    """
+
+    refreshMinutes: int | None = Field(default=None, gt=0)
+    mediaType: MediaType | None = None
+    activityStatus: ActivityStatus | None = None
+
+    model_config = ConfigDict(extra="forbid")
