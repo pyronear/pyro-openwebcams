@@ -21,6 +21,7 @@
     "backend:seed": "uv run --directory backend python -m app.seed",
     "scrapping:install": "uv sync --directory scrapping",
     "scrapping:savoie": "uv run --directory scrapping python src/run_savoie.py",
+    "scrapping:france-montagnes": "uv run --directory scrapping python src/run_france_montagnes.py",
     "scrapping:test": "uv run --directory scrapping pytest"
   },
   "dependencies": {
