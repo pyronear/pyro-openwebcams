@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 
 import { WebcamMapSection } from "@/components/home/webcam-map-section";
+import { ScrappingTrigger } from "@/components/webcams/scrapping-trigger";
 
 import { getHomeWebcamData } from "@/features/webcams/api/getHomeWebcamData";
 
@@ -110,6 +111,29 @@ export default async function Home() {
             title={t("cta.evaluateTitle")}
           />
         </Box>
+
+        <Paper
+          elevation={0}
+          sx={{
+            bgcolor: "secondaryText.main",
+            borderRadius: 2,
+            color: "common.white",
+            maxWidth: 1050,
+            mx: "auto",
+            p: 3,
+            width: "100%",
+          }}
+        >
+          <Stack alignItems="center" spacing={2} textAlign="center">
+            <Typography variant="h3">{t("cta.scrappingTitle")}</Typography>
+
+            <Typography variant="subtitle2">
+              {t("cta.scrappingDescription")}
+            </Typography>
+
+            <ScrappingTrigger align="center" />
+          </Stack>
+        </Paper>
 
         <Box
           sx={{

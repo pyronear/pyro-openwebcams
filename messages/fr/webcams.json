@@ -23,6 +23,20 @@
       "INACTIVE": "Inactive"
     }
   },
+  "scrapping": {
+    "sourceLabel": "Source",
+    "sources": {
+      "savoie": "Savoie (Skaping + France Montagnes)",
+      "skaping": "Skaping (Savoie)",
+      "france-montagnes": "France Montagnes (Savoie)"
+    },
+    "launchButton": "Lancer le scrapping",
+    "runningButton": "Scrapping en cours...",
+    "runningStatus": "Scrapping en cours ({step})...",
+    "successStatus": "Scrapping terminé avec succès.",
+    "errorStatus": "Échec du scrapping : {error}",
+    "requestError": "Impossible de lancer le scrapping."
+  },
   "webcamCreation": {
     "title": "Formulaire de proposition de webcam",
     "nameLabel": "Nom de la webcam",

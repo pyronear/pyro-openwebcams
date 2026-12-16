@@ -3,13 +3,17 @@ import { useTranslations } from "next-intl";
 import {
   Link,
   Paper,
+  Stack,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Typography,
 } from "@mui/material";
+
+import { ScrappingTrigger } from "@/components/webcams/scrapping-trigger";
 
 import { WebcamWithStatus } from "@/types/webcam-types";
 
@@ -23,7 +27,17 @@ export const WebcamTable = ({ webcams }: WebcamTableProps) => {
 
   return (
     <div style={{ padding: "24px" }}>
-      <h1 style={{ marginBottom: "16px" }}>{t("webcamList.title")}</h1>
+      <Stack
+        alignItems={{ md: "flex-start", xs: "stretch" }}
+        direction={{ md: "row", xs: "column" }}
+        justifyContent="space-between"
+        spacing={2}
+        sx={{ mb: 3 }}
+      >
+        <Typography variant="h1">{t("webcamList.title")}</Typography>
+
+        <ScrappingTrigger align="flex-end" />
+      </Stack>
 
       <TableContainer component={Paper}>
         <Table>
