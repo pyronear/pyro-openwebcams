@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Literal
 
 SummaryMode = Literal["latest", "total"]
+SUMMARY_RUN_ID = "__SUMMARY__"
+SUMMARY_EXPERIMENT_PREFIX = "aggregated-runs:"
 ENERGY_FIELDS = {
     "cpu": "cpu_energy",
     "gpu": "gpu_energy",
@@ -90,50 +92,25 @@ def get_carbon_summary(mode: SummaryMode) -> dict[str, object]:
     runs = _read_runs()
 
     if mode == "latest":
-        run = max(runs, key=lambda row: row["timestamp"])
-        energy = {
-            source: _number(run, field)
-            for source, field in ENERGY_FIELDS.items()
-        }
-        return {
-            "mode": "latest",
-            "runId": run["run_id"],
-            "timestamp": run["timestamp"],
-            "trackingMode": run["tracking_mode"],
-            "durationSeconds": _number(run, "duration"),
-            "emissionsKg": _number(run, "emissions"),
-            "energyKwh": _number(run, "energy_consumed"),
-            "waterConsumed": _number(run, "water_consumed"),
-            "energyBreakdownKwh": energy,
-            "energyBreakdownPercent": _energy_shares(energy),
-            "measurementNote": (
-                "CodeCarbon estimates machine-level consumption; it does not "
-                "attribute emissions to individual API requests or functions."
-            ),
-        }
+        individual_runs = [
+            row for row in runs if row["run_id"] != SUMMARY_RUN_ID
+        ]
+        run = max(individual_runs or runs, key=lambda row: row["timestamp"])
+    else:
+        run = runs[0]
 
     energy = {
-        source: math.fsum(_number(run, field) for run in runs)
+        source: _number(run, field)
         for source, field in ENERGY_FIELDS.items()
     }
-    tracking_modes = {run["tracking_mode"] for run in runs}
-
-    return {
-        "mode": "total",
-        "runCount": len(runs),
-        "firstTimestamp": min(run["timestamp"] for run in runs),
-        "lastTimestamp": max(run["timestamp"] for run in runs),
-        "trackingMode": (
-            next(iter(tracking_modes)) if len(tracking_modes) == 1 else "mixed"
-        ),
-        "durationSeconds": math.fsum(_number(run, "duration") for run in runs),
-        "emissionsKg": math.fsum(_number(run, "emissions") for run in runs),
-        "energyKwh": math.fsum(
-            _number(run, "energy_consumed") for run in runs
-        ),
-        "waterConsumed": math.fsum(
-            _number(run, "water_consumed") for run in runs
-        ),
+    summary: dict[str, object] = {
+        "mode": mode,
+        "timestamp": run["timestamp"],
+        "trackingMode": run["tracking_mode"],
+        "durationSeconds": _number(run, "duration"),
+        "emissionsKg": _number(run, "emissions"),
+        "energyKwh": _number(run, "energy_consumed"),
+        "waterConsumed": _number(run, "water_consumed"),
         "energyBreakdownKwh": energy,
         "energyBreakdownPercent": _energy_shares(energy),
         "measurementNote": (
@@ -141,3 +118,6 @@ def get_carbon_summary(mode: SummaryMode) -> dict[str, object]:
             "attribute emissions to individual API requests or functions."
         ),
     }
+    if mode == "latest":
+        summary["runId"] = run["run_id"]
+    return summary

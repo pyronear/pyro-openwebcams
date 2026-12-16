@@ -86,9 +86,9 @@ def test_carbon_summary_returns_latest_or_total_csv_data(client, tmp_path, monke
     assert latest.json()["runId"] == "run-2"
     assert latest.json()["energyBreakdownKwh"]["cpu"] == 0.002
     assert total.status_code == 200
-    assert total.json()["runCount"] == 2
-    assert total.json()["emissionsKg"] == pytest.approx(0.004)
-    assert total.json()["energyKwh"] == pytest.approx(0.006)
+    assert total.json()["timestamp"] == "2026-12-16T12:00:00"
+    assert total.json()["emissionsKg"] == pytest.approx(0.001)
+    assert total.json()["energyKwh"] == pytest.approx(0.002)
     assert total.json()["energyBreakdownPercent"]["cpu"] == pytest.approx(50)
 
 

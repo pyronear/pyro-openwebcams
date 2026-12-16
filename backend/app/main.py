@@ -36,7 +36,10 @@ def carbon_status_read() -> dict[str, Any]:
 def carbon_summary_read(
     mode: SummaryMode = Query(
         default="latest",
-        description="Summarize the latest completed run or all CSV runs.",
+        description=(
+            "Read the latest completed run or the cumulative summary in the "
+            "first CSV data row."
+        ),
     ),
 ) -> dict[str, object]:
     try:
