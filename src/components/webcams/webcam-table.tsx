@@ -40,7 +40,13 @@ export const WebcamTable = ({ webcams }: WebcamTableProps) => {
               <TableCell>{t("webcamList.tableHeader.elevation")}</TableCell>
 
               <TableCell>
-                {t("webcamList.tableHeader.refreshSeconds")}
+                {t("webcamList.tableHeader.refreshMinutes")}
+              </TableCell>
+
+              <TableCell>{t("webcamList.tableHeader.mediaType")}</TableCell>
+
+              <TableCell>
+                {t("webcamList.tableHeader.activityStatus")}
               </TableCell>
 
               <TableCell>
@@ -68,7 +74,19 @@ export const WebcamTable = ({ webcams }: WebcamTableProps) => {
 
                 <TableCell>{webcam.elevation ?? "—"}</TableCell>
 
-                <TableCell>{webcam.refreshSeconds ?? "—"}</TableCell>
+                <TableCell>{webcam.refreshMinutes ?? "—"}</TableCell>
+
+                <TableCell>
+                  {webcam.mediaType
+                    ? t(`webcamList.mediaType.${webcam.mediaType}`)
+                    : "—"}
+                </TableCell>
+
+                <TableCell>
+                  {webcam.activityStatus
+                    ? t(`webcamList.activityStatus.${webcam.activityStatus}`)
+                    : "—"}
+                </TableCell>
 
                 <TableCell>{t_db(webcam.integrationStatus.labelKey)}</TableCell>
               </TableRow>

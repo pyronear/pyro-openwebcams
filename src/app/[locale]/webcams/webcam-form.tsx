@@ -111,11 +111,11 @@ export default function WebcamForm({ action }: Props) {
             />
 
             <TextField
-              defaultValue={state.createWebcamForm?.get("refreshSeconds") ?? ""}
-              error={!!state.errors?.refreshSeconds}
-              helperText={state.errors?.refreshSeconds?.[0]}
-              label={t("webcamCreation.refreshSecondsLabel")}
-              name="refreshSeconds"
+              defaultValue={state.createWebcamForm?.get("refreshMinutes") ?? ""}
+              error={!!state.errors?.refreshMinutes}
+              helperText={state.errors?.refreshMinutes?.[0]}
+              label={t("webcamCreation.refreshMinutesLabel")}
+              name="refreshMinutes"
               type="number"
             />
 
