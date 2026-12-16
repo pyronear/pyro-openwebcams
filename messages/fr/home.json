@@ -8,7 +8,9 @@
     "proposeButton": "Ajouter une webcam",
     "evaluateTitle": "Évaluer les webcams proposées au système de détection précoce",
     "evaluateDescription": "Consultez les webcams candidates et aidez à qualifier les meilleures sources à intégrer.",
-    "evaluateButton": "Évaluer des webcams"
+    "evaluateButton": "Évaluer des webcams",
+    "scrappingTitle": "Collecter automatiquement des webcams publiques",
+    "scrappingDescription": "Lancez le scrapping des sources configurées (Skaping et France Montagnes en Savoie) pour proposer de nouvelles webcams."
   },
   "kpis": {
     "proposed": "caméras proposées",
