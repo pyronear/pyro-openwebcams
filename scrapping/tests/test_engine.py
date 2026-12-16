@@ -1,7 +1,7 @@
 import requests
 
 from fakes import FakeSession, make_response
-from scraper_core.api_store import ApiWebcamStore, SubmitOutcome
+from scraper_core.api_store import ApiWebcamStore, SubmitOutcome, to_webcam_update
 from scraper_core.engine import ScraperEngine
 from scraper_core.models import ScrapedItem
 from sources.base import BaseWebSource
@@ -102,6 +102,60 @@ def test_api_store_maps_conflicts_and_sends_webcam_create_payload():
             "latitude": 45.5,
             "longitude": 6.5,
             "elevation": None,
-            "refreshSeconds": None,
+            "refreshMinutes": None,
+            "mediaType": None,
+            "activityStatus": None,
         },
     )
+
+
+def conflict(field: str, existing_id: str, existing_url: str):
+    detail = {"code": "duplicate", "field": field, "id": existing_id, "url": existing_url}
+    return lambda url, payload: make_response(409, {"detail": detail})
+
+
+def measured_cam(url: str, **fields) -> ScrapedItem:
+    item = cam(url)
+    for key, value in fields.items():
+        setattr(item, key, value)
+    return item
+
+
+def test_api_store_updates_the_same_camera_with_patch():
+    patched = []
+    session = FakeSession(
+        post=conflict("name", "abc", "https://x/1"),
+        patch=lambda url, payload: patched.append((url, payload)) or make_response(200),
+    )
+    store = ApiWebcamStore("http://api", session=session)
+    item = measured_cam(
+        "https://x/1", refresh_minutes=10, media_type="IMAGE", activity_status="ACTIVE"
+    )
+
+    assert store.submit(item) == SubmitOutcome.UPDATED
+    assert patched == [
+        (
+            "http://api/api/v1/webcams/abc",
+            {"refreshMinutes": 10, "mediaType": "IMAGE", "activityStatus": "ACTIVE"},
+        )
+    ]
+
+
+def test_api_store_never_touches_another_webcam_with_the_same_name():
+    session = FakeSession(post=conflict("name", "abc", "https://elsewhere/cam"))
+    store = ApiWebcamStore("http://api", session=session)
+
+    assert store.submit(measured_cam("https://x/1", refresh_minutes=10)) == (
+        SubmitOutcome.DUPLICATE_NAME
+    )
+    assert ("PATCH", "http://api/api/v1/webcams/abc") not in session.calls
+
+
+def test_webcam_update_keeps_previous_measures_but_clears_live_refresh():
+    assert to_webcam_update(measured_cam("https://x/1", activity_status="ACTIVE")) == {
+        "activityStatus": "ACTIVE"
+    }
+    assert to_webcam_update(measured_cam("https://x/1", media_type="LIVE")) == {
+        "mediaType": "LIVE",
+        "refreshMinutes": None,
+    }

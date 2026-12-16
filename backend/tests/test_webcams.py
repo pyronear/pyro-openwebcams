@@ -91,13 +91,18 @@ def test_create_webcam_and_list(client):
             "latitude": 45,
             "longitude": 5,
             "elevation": 100,
-            "refreshSeconds": 60,
+            "refreshMinutes": 10,
+            "mediaType": "IMAGE",
+            "activityStatus": "SUSPECTED_INACTIVE",
         },
     )
 
     assert response.status_code == 201
     created = response.json()
     assert created["cameraType"] == "COMMUNAUTAIRE"
+    assert created["refreshMinutes"] == 10
+    assert created["mediaType"] == "IMAGE"
+    assert created["activityStatus"] == "SUSPECTED_INACTIVE"
     assert created["integrationStatus"]["code"] == "EVALUATION"
     assert len(created["id"]) == 32
 
@@ -124,10 +129,11 @@ def test_duplicate_name_returns_conflict(client):
     )
 
     assert response.status_code == 409
-    assert response.json()["detail"] == {
-        "code": "duplicate",
-        "field": "name",
-    }
+    detail = response.json()["detail"]
+    assert detail["code"] == "duplicate"
+    assert detail["field"] == "name"
+    assert detail["url"] == "https://example.org/camera"
+    assert len(detail["id"]) == 32
 
 
 def test_home_summary_counts_only_supported_statuses(client):
@@ -190,3 +196,142 @@ def test_invalid_coordinates_are_rejected(client):
     )
 
     assert response.status_code == 422
+
+
+def test_refresh_minutes_must_be_positive(client):
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "zero-refresh-cam",
+            "url": "https://example.org/camera",
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+            "refreshMinutes": 0,
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def create_camera(client) -> dict:
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "community-cam-01",
+            "url": "https://example.org/camera",
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+            "refreshMinutes": 10,
+            "mediaType": "IMAGE",
+        },
+    )
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_patch_updates_only_the_fields_sent(client):
+    webcam = create_camera(client)
+
+    response = client.patch(
+        f"/api/v1/webcams/{webcam['id']}",
+        json={"activityStatus": "INACTIVE"},
+    )
+
+    assert response.status_code == 200
+    updated = response.json()
+    assert updated["activityStatus"] == "INACTIVE"
+    assert updated["refreshMinutes"] == 10
+    assert updated["mediaType"] == "IMAGE"
+
+
+def test_patch_null_clears_a_value(client):
+    webcam = create_camera(client)
+
+    response = client.patch(
+        f"/api/v1/webcams/{webcam['id']}",
+        json={"refreshMinutes": None, "mediaType": "LIVE"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["refreshMinutes"] is None
+    assert response.json()["mediaType"] == "LIVE"
+
+
+def test_patch_rejects_other_fields_and_invalid_values(client):
+    webcam = create_camera(client)
+    url = f"/api/v1/webcams/{webcam['id']}"
+
+    assert client.patch(url, json={"name": "renamed"}).status_code == 422
+    assert client.patch(url, json={"refreshMinutes": 0}).status_code == 422
+    assert client.get("/api/v1/webcams").json()[0]["name"] == "community-cam-01"
+
+
+def test_patch_unknown_webcam_returns_404(client):
+    response = client.patch(
+        "/api/v1/webcams/unknown", json={"activityStatus": "ACTIVE"}
+    )
+
+    assert response.status_code == 404
+
+
+def test_url_is_stored_normalized(client):
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "community-cam-01",
+            "url": "HTTPS://Example.org/camera/",
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["url"] == "https://example.org/camera"
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "https://example.org/camera/",
+        "http://example.org/camera",
+        "https://EXAMPLE.org/camera",
+    ],
+)
+def test_url_variants_are_duplicates(client, variant):
+    webcam = create_camera(client)
+
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "another-name",
+            "url": variant,
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["field"] == "url"
+    assert response.json()["detail"]["id"] == webcam["id"]
+
+
+def test_url_is_checked_before_name(client):
+    create_camera(client)
+
+    response = client.post(
+        "/api/v1/webcams",
+        json={
+            "name": "community-cam-01",
+            "url": "https://example.org/camera",
+            "angleOfView": 90,
+            "latitude": 45,
+            "longitude": 5,
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["field"] == "url"

@@ -51,10 +51,34 @@ Les webcams trouvées sont aussi exportées dans `skaping_savoie_cameras.json` o
    donne la commune et son département.
 3. Ouvre la page de chaque caméra (une par seconde) pour lire son titre et sa
    description. Les pages inaccessibles ne sont pas envoyées.
-4. Envoie chaque webcam au backend.
+4. Détermine la nature, l'activité et la fréquence de la webcam (voir
+   ci-dessous).
+5. Envoie chaque webcam au backend. Si elle y est déjà (même URL), met à jour
+   sa nature, son activité et sa fréquence avec `PATCH`, sans toucher au reste.
 
 Le scraper s'annonce avec son propre User-Agent, qui renvoie vers ce dépôt.
 Le `robots.txt` de Skaping autorise les pages caméra.
+
+### Nature, activité et fréquence (Skaping uniquement pour l'instant)
+
+- **Nature** (`mediaType`) : lue dans la configuration du lecteur Skaping
+  (`"mediaTypes"`) : `IMAGE` (photos), `VIDEO` (courtes vidéos) ou `LIVE`
+  (direct continu).
+- **Activité** (`activityStatus`) : selon l'âge du dernier média, `ACTIVE`
+  (moins d'1 jour), `SUSPECTED_INACTIVE` (1 à 10 jours) ou `INACTIVE`
+  (plus de 10 jours). Pour un direct, c'est l'en-tête `Last-Modified` de
+  sa vignette.
+- **Fréquence** (`refreshMinutes`) : les images Skaping sont publiques et
+  nommées par date et heure de Paris (`…/AAAA/MM/JJ/large/HH-MM.jpg`). En
+  partant de la dernière (`og:image`), le scraper remonte minute par minute
+  par des requêtes HEAD jusqu'à l'image précédente, puis mesure un 2e écart
+  (et un 3e s'ils ne concordent pas). La fréquence n'est retenue que si deux
+  écarts concordent à 2 minutes près, et reste vide pour un direct ou si aucune
+  image n'est trouvée dans les 2 heures. Les écarts mesurés sont exportés dans
+  `refresh_intervals`.
+
+Les choix faits (seuils, tolérance, pistes écartées) sont détaillés dans
+[docs/frequence-et-activite.md](docs/frequence-et-activite.md).
 
 ### France Montagnes (`france_montagnes_savoie.py`)
 
@@ -82,6 +106,7 @@ scrapping/
 │   │   ├── engine.py                    # orchestration : découverte, filtre, envoi
 │   │   ├── geo.py                       # filtre géographique Savoie (73)
 │   │   ├── models.py                    # ScrapedItem
+│   │   ├── media_timing.py              # fréquence et activité, quelle que soit la source
 │   │   └── api_store.py                 # envoi au backend (et mode dry run)
 │   └── sources/
 │       ├── base.py                      # interface des sources

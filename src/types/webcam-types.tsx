@@ -1,5 +1,9 @@
 import { CameraType } from "./home-webcam-types";
 
+export type MediaType = "IMAGE" | "VIDEO" | "LIVE";
+
+export type ActivityStatus = "ACTIVE" | "SUSPECTED_INACTIVE" | "INACTIVE";
+
 export type WebcamWithStatus = {
   id: string;
   name: string;
@@ -9,7 +13,9 @@ export type WebcamWithStatus = {
   elevation: number | null;
   latitude: number;
   longitude: number;
-  refreshSeconds: number | null;
+  refreshMinutes: number | null;
+  mediaType: MediaType | null;
+  activityStatus: ActivityStatus | null;
   comments: string | null;
   integrationStatus: {
     id: string;

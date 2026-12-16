@@ -14,10 +14,18 @@ from app.schemas import (
     IntegrationStatusRead,
     WebcamCreate,
     WebcamRead,
+    WebcamUpdate,
 )
+from app.urls import normalize_webcam_url, url_variants
 
 router = APIRouter(prefix="/api/v1/webcams", tags=["webcams"])
 HOME_STATUS_CODES = {"INTEGRATED", "EVALUATION", "REJECTED"}
+# WebcamUpdate field -> Webcam attribute.
+UPDATABLE_FIELDS = {
+    "refreshMinutes": "refresh_minutes",
+    "mediaType": "media_type",
+    "activityStatus": "activity_status",
+}
 
 
 def _webcams_with_status(db: Session) -> list[Webcam]:
@@ -77,18 +85,28 @@ def get_home_data(db: Session = Depends(get_db)) -> HomeDataRead:
 def create_webcam(
     payload: WebcamCreate, db: Session = Depends(get_db)
 ) -> Webcam:
-    url = str(payload.url)
+    url = normalize_webcam_url(str(payload.url))
 
-    if db.scalar(select(Webcam.id).where(Webcam.name == payload.name)):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail={"code": "duplicate", "field": "name"},
-        )
-    if db.scalar(select(Webcam.id).where(Webcam.url == url)):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail={"code": "duplicate", "field": "url"},
-        )
+    # The URL is checked first: it identifies the camera, the name is a label.
+    # The conflict names the existing webcam (id and url), so that a client can
+    # tell whether it is the same camera and update it with PATCH.
+    for field, condition in (
+        ("url", Webcam.url.in_(url_variants(url))),
+        ("name", Webcam.name == payload.name),
+    ):
+        existing = db.execute(
+            select(Webcam.id, Webcam.url).where(condition)
+        ).first()
+        if existing:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "duplicate",
+                    "field": field,
+                    "id": existing.id,
+                    "url": existing.url,
+                },
+            )
 
     evaluation_status = db.scalar(
         select(IntegrationStatus).where(IntegrationStatus.code == "EVALUATION")
@@ -108,7 +126,9 @@ def create_webcam(
         latitude=payload.latitude,
         longitude=payload.longitude,
         elevation=payload.elevation,
-        refresh_seconds=payload.refreshSeconds,
+        refresh_minutes=payload.refreshMinutes,
+        media_type=payload.mediaType,
+        activity_status=payload.activityStatus,
         integration_status=evaluation_status,
     )
     db.add(webcam)
@@ -131,5 +151,23 @@ def create_webcam(
             detail={"code": "duplicate", "field": field},
         ) from error
 
+    db.refresh(webcam)
+    return webcam
+
+
+@router.patch("/{webcam_id}", response_model=WebcamRead)
+def update_webcam(
+    webcam_id: str, payload: WebcamUpdate, db: Session = Depends(get_db)
+) -> Webcam:
+    webcam = db.get(Webcam, webcam_id)
+    if webcam is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "not_found"},
+        )
+
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(webcam, UPDATABLE_FIELDS[field], value)
+    db.commit()
     db.refresh(webcam)
     return webcam

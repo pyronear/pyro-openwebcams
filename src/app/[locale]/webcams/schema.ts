@@ -15,7 +15,16 @@ export const createWebcamSchema = z.object({
 
   elevation: z.coerce.number().optional().nullable(),
 
-  refreshSeconds: z.coerce.number().optional().nullable(),
+  // An empty field means "unknown": keep it null instead of coercing it to 0.
+  refreshMinutes: z.preprocess(
+    (value) => (value === "" ? null : value),
+    z.coerce
+      .number()
+      .int("webcamCreation.errorMessage.refreshMinutesPositive")
+      .positive("webcamCreation.errorMessage.refreshMinutesPositive")
+      .nullable()
+      .optional(),
+  ),
 });
 
 export type CreateWebcamInputs = z.infer<typeof createWebcamSchema>;

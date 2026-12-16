@@ -7,8 +7,20 @@
       "latitude": "Latitude",
       "longitude": "Longitude",
       "elevation": "Elevation",
-      "refreshSeconds": "Refresh duration (s)",
+      "refreshMinutes": "Refresh duration (min)",
+      "mediaType": "Media type",
+      "activityStatus": "Activity",
       "integrationStatus": "Integration status"
+    },
+    "mediaType": {
+      "IMAGE": "Images",
+      "VIDEO": "Videos",
+      "LIVE": "Live"
+    },
+    "activityStatus": {
+      "ACTIVE": "Active",
+      "SUSPECTED_INACTIVE": "Possibly inactive",
+      "INACTIVE": "Inactive"
     }
   },
   "webcamCreation": {
@@ -19,7 +31,7 @@
     "latitudeLabel": "Latitude",
     "longitudeLabel": "Longitude",
     "elevationLabel": "Altitude (in meters)",
-    "refreshSecondsLabel": "Refresh duration (s)",
+    "refreshMinutesLabel": "Refresh duration (min)",
     "submitButton": "Add Webcam",
     "successMessage": "Webcam successfully created",
     "errorMessage": {
@@ -29,7 +41,8 @@
       "urlInvalid": "The URL is invalid",
       "duplicate": "A webcam with this name or URL already exists",
       "invalidSubmission": "The submitted webcam data is invalid",
-      "angleOfViewPositive": "The angle of view must be positive"
+      "angleOfViewPositive": "The angle of view must be positive",
+      "refreshMinutesPositive": "The refresh duration must be a whole number of minutes greater than 0"
     }
   }
 }
