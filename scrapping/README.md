@@ -53,7 +53,8 @@ Les webcams trouvées sont aussi exportées dans `skaping_savoie_cameras.json` o
    description. Les pages inaccessibles ne sont pas envoyées.
 4. Détermine la nature, l'activité et la fréquence de la webcam (voir
    ci-dessous).
-5. Envoie chaque webcam au backend.
+5. Envoie chaque webcam au backend. Si elle y est déjà (même URL), met à jour
+   sa nature, son activité et sa fréquence avec `PATCH`, sans toucher au reste.
 
 Le scraper s'annonce avec son propre User-Agent, qui renvoie vers ce dépôt.
 Le `robots.txt` de Skaping autorise les pages caméra.
