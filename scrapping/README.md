@@ -77,6 +77,9 @@ Le `robots.txt` de Skaping autorise les pages caméra.
   image n'est trouvée dans les 2 heures. Les écarts mesurés sont exportés dans
   `refresh_intervals`.
 
+Les choix faits (seuils, tolérance, pistes écartées) sont détaillés dans
+[docs/frequence-et-activite.md](docs/frequence-et-activite.md).
+
 ### France Montagnes (`france_montagnes_savoie.py`)
 
 1. Parcourt les pages de <https://www.france-montagnes.com/les-stations-en-savoie-fr/>
