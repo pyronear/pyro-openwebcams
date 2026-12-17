@@ -5,6 +5,7 @@ from scraper_core import carbon
 
 def test_tracking_is_enabled_by_default(monkeypatch):
     monkeypatch.delenv("CODECARBON_ENABLED", raising=False)
+    monkeypatch.delenv("CODECARBON_SCRAPER_EXPERIMENT_ID", raising=False)
     events = []
 
     class FakeTracker:
@@ -26,7 +27,33 @@ def test_tracking_is_enabled_by_default(monkeypatch):
     assert events[0][1]["output_methods"] == [
         carbon.OutputMethod.API,
     ]
+    assert "experiment_id" not in events[0][1]
     assert events[1:] == ["start", "stop"]
+
+
+def test_tracker_uses_scraper_experiment_id(monkeypatch):
+    monkeypatch.setenv("CODECARBON_ENABLED", "true")
+    monkeypatch.setenv(
+        "CODECARBON_SCRAPER_EXPERIMENT_ID", "scraper-experiment-id"
+    )
+    events = []
+
+    class FakeTracker:
+        def __init__(self, **kwargs):
+            events.append(("init", kwargs))
+
+        def start(self):
+            events.append("start")
+
+        def stop(self):
+            events.append("stop")
+            return 0.001
+
+    monkeypatch.setattr(carbon, "EmissionsTracker", FakeTracker)
+    with carbon.track_emissions():
+        pass
+
+    assert events[0][1]["experiment_id"] == "scraper-experiment-id"
 
 
 def test_tracking_can_be_disabled_explicitly(monkeypatch):

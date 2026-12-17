@@ -1,7 +1,6 @@
 import logging
 import os
 from contextlib import contextmanager
-from pathlib import Path
 from typing import Iterator
 
 from codecarbon import EmissionsTracker, OutputMethod
@@ -19,11 +18,17 @@ def track_emissions() -> Iterator[None]:
         yield
         return
 
+    tracker_options = {}
+    experiment_id = os.getenv("CODECARBON_SCRAPER_EXPERIMENT_ID", "").strip()
+    if experiment_id:
+        tracker_options["experiment_id"] = experiment_id
+
     try:
         tracker = EmissionsTracker(
             project_name="pyro-openwebcams-scraper",
             output_methods=[OutputMethod.API],
             log_level="error",
+            **tracker_options,
         )
         tracker.start()
     except Exception as error:

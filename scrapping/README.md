@@ -41,14 +41,15 @@ Le suivi CodeCarbon est activé par défaut. Chaque exécution envoie ses mesure
 CodeCarbon avec `OutputMethod.API`.
 Configure les identifiants CodeCarbon dans `~/.codecarbon.config` avec
 `codecarbon login` / `codecarbon config`, ou exporte `CODECARBON_API_KEY` et
-`CODECARBON_EXPERIMENT_ID` dans l'environnement avant de lancer le scraper.
+`CODECARBON_SCRAPER_EXPERIMENT_ID` dans l'environnement avant de lancer le scraper.
 Ne partage pas et ne commit pas la clé API. Pour désactiver le suivi
 ponctuellement, définis `CODECARBON_ENABLED=false` :
 
-Pour rejoindre le même projet CodeCarbon que le backend, utilise ton propre
-compte et ta propre clé API, mais configure le même `experiment_id` que celui
-fourni par le mainteneur du dépôt. Voir la section [CodeCarbon du README
-backend](../backend/README.md#backend-carbon-tracking) pour les étapes détaillées.
+Pour rejoindre le projet CodeCarbon du dépôt, utilise ton propre compte et ta
+propre clé API. Configure l'identifiant d'expérience scraper fourni par le
+mainteneur ; le backend a son propre identifiant. Voir la section [CodeCarbon
+du README backend](../backend/README.md#backend-carbon-tracking) pour les étapes
+détaillées.
 
 ```sh
 CODECARBON_ENABLED=false npm run scrapping:savoie

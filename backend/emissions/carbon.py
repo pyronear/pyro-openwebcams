@@ -25,6 +25,11 @@ async def carbon_lifespan() -> AsyncIterator[None]:
     project_name = os.getenv(
         "CODECARBON_PROJECT_NAME", "pyro-openwebcams-backend"
     )
+    tracker_options = {}
+    experiment_id = os.getenv("CODECARBON_BACKEND_EXPERIMENT_ID", "").strip()
+    if experiment_id:
+        tracker_options["experiment_id"] = experiment_id
+
     tracker: EmissionsTracker | None = None
 
     if _enabled():
@@ -33,6 +38,7 @@ async def carbon_lifespan() -> AsyncIterator[None]:
                 project_name=project_name,
                 output_methods=[OutputMethod.API],
                 log_level="error",
+                **tracker_options,
             )
             tracker.start()
         except Exception as error:

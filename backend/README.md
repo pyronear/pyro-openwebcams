@@ -46,16 +46,17 @@ in `backend/.env`:
 CODECARBON_ENABLED=true
 CODECARBON_PROJECT_NAME=pyro-openwebcams-backend
 CODECARBON_API_KEY=your-personal-codecarbon-api-key
-CODECARBON_EXPERIMENT_ID=shared-experiment-id-from-maintainer
+CODECARBON_BACKEND_EXPERIMENT_ID=backend-experiment-id-from-maintainer
 ```
 
 #### Joining the repository's CodeCarbon project
 
 Ask a repository maintainer for the existing CodeCarbon organization, project,
-and experiment to use. The maintainer must also grant your CodeCarbon account
-access to that organization/project. The experiment ID is the destination used
-by this code. `CODECARBON_PROJECT_NAME` is only a local label; it does not
-select the hosted CodeCarbon project.
+and two experiments: one for the backend and one for the scraper. The
+maintainer must also grant your CodeCarbon account access to that
+organization/project. Each experiment ID is the destination used by its
+collector. `CODECARBON_PROJECT_NAME` is only a local label; it does not select
+the hosted CodeCarbon project.
 
 Each contributor must authenticate with their own CodeCarbon account and API
 key. Never share or commit your personal API key. After receiving access, run:
@@ -65,18 +66,20 @@ uv run --directory backend codecarbon login
 uv run --directory backend codecarbon config
 ```
 
-In `codecarbon config`, select the existing organization, project, and
-experiment; do not create a new experiment. Copy your own `api_key` and the
-shared `experiment_id` from `~/.codecarbon.config` into `backend/.env`. Check
-that the experiment ID matches the one supplied by the maintainer. The
-credentials file and `.env` are local and must not be committed. CodeCarbon's
-default API endpoint is `https://api.codecarbon.io`.
+In `codecarbon config`, select the existing organization, project, and backend
+experiment; do not create a new one. Copy your own `api_key` and the backend
+experiment ID supplied by the maintainer into `backend/.env` as
+`CODECARBON_API_KEY` and `CODECARBON_BACKEND_EXPERIMENT_ID`. Set the scraper's
+ID in its process environment as `CODECARBON_SCRAPER_EXPERIMENT_ID`. Check that
+each ID matches the corresponding experiment. The credentials file and `.env`
+are local and must not be committed. CodeCarbon's default API endpoint is
+`https://api.codecarbon.io`.
 
-The backend reads these settings from `backend/.env`. The scraper can read the
-same values from `~/.codecarbon.config`; when it runs under another user or
-container, provide `CODECARBON_API_KEY` and the same
-`CODECARBON_EXPERIMENT_ID` in its environment too. Both collectors then send
-runs to the same CodeCarbon experiment.
+The backend reads `backend/.env`; the scraper must receive its ID in its
+environment (for example through the deployment's secret/environment settings).
+Both collectors use the same personal API key but send runs to their separate
+experiments. If a service-specific ID is unset, CodeCarbon's generic
+`CODECARBON_EXPERIMENT_ID` or `~/.codecarbon.config` experiment is used instead.
 
 Start the backend from the repository root:
 

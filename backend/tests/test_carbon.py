@@ -5,10 +5,13 @@ from codecarbon import OutputMethod
 from emissions import carbon
 
 
-def test_tracker_sends_emissions_to_codecarbon_api(monkeypatch, tmp_path):
+def test_tracker_sends_emissions_to_codecarbon_api(monkeypatch):
     monkeypatch.setenv("CODECARBON_ENABLED", "true")
     monkeypatch.setenv("CODECARBON_API_KEY", "test-api-key")
     monkeypatch.setenv("CODECARBON_EXPERIMENT_ID", "test-experiment-id")
+    monkeypatch.setenv(
+        "CODECARBON_BACKEND_EXPERIMENT_ID", "backend-experiment-id"
+    )
     tracker_options = {}
 
     class FakeTracker:
@@ -32,3 +35,4 @@ def test_tracker_sends_emissions_to_codecarbon_api(monkeypatch, tmp_path):
     assert tracker_options["output_methods"] == [
         OutputMethod.API,
     ]
+    assert tracker_options["experiment_id"] == "backend-experiment-id"
