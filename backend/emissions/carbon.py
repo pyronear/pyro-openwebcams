@@ -2,7 +2,6 @@ import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
 
 from codecarbon import EmissionsTracker, OutputMethod
 from dotenv import load_dotenv
@@ -12,16 +11,6 @@ from .carbon_report import get_emissions_csv_path
 load_dotenv()
 
 logger = logging.getLogger(__name__)
-
-carbon_status: dict[str, Any] = {
-    "enabled": False,
-    "tracking": False,
-    "projectName": "pyro-openwebcams-backend",
-    "finalEmissionsKg": None,
-    "error": None,
-}
-
-tracker: EmissionsTracker | None = None
 
 
 def _enabled() -> bool:
@@ -35,24 +24,13 @@ def _enabled() -> bool:
 
 @asynccontextmanager
 async def carbon_lifespan() -> AsyncIterator[None]:
-    global tracker
-
     project_name = os.getenv(
         "CODECARBON_PROJECT_NAME", "pyro-openwebcams-backend"
     )
     output_path = get_emissions_csv_path()
+    tracker: EmissionsTracker | None = None
 
-    carbon_status.update(
-        {
-            "enabled": _enabled(),
-            "tracking": False,
-            "projectName": project_name,
-            "finalEmissionsKg": None,
-            "error": None,
-        }
-    )
-
-    if carbon_status["enabled"]:
+    if _enabled():
         os.makedirs(output_path.parent, exist_ok=True)
         try:
             tracker = EmissionsTracker(
@@ -63,9 +41,8 @@ async def carbon_lifespan() -> AsyncIterator[None]:
                 log_level="error",
             )
             tracker.start()
-            carbon_status["tracking"] = True
         except Exception as error:
-            carbon_status["error"] = str(error)
+            tracker = None
             logger.warning("CodeCarbon tracking could not start: %s", error)
 
     try:
@@ -74,10 +51,6 @@ async def carbon_lifespan() -> AsyncIterator[None]:
         if tracker is not None:
             try:
                 emissions = tracker.stop()
-                carbon_status["finalEmissionsKg"] = emissions
+                logger.info("Backend emissions: %s kgCO2eq", emissions)
             except Exception as error:
-                carbon_status["error"] = str(error)
                 logger.warning("CodeCarbon tracking could not stop cleanly: %s", error)
-            finally:
-                carbon_status["tracking"] = False
-                tracker = None

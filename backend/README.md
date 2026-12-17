@@ -38,9 +38,9 @@ from the repository root with `npm run dev`.
 
 ### Backend carbon tracking
 
-CodeCarbon is opt-in and measures the FastAPI process from startup to shutdown.
-To run it locally, copy the example environment file from the repository root,
-then set `CODECARBON_ENABLED=true` in `backend/.env`:
+CodeCarbon is opt-in and records machine-level estimates for the backend's
+startup-to-shutdown interval. To run it locally, set `CODECARBON_ENABLED=true`
+in `backend/.env`:
 
 ```env
 CODECARBON_ENABLED=true
@@ -55,37 +55,15 @@ Start the backend from the repository root:
 npm run backend:dev
 ```
 
-While it is running, check that tracking is active and query the latest completed
-run or the accumulated totals from another terminal:
+The CSV report is written to `backend/emissions/emissions.csv` when Uvicorn
+shuts down. Consumption reports are read directly from the CSV by the
+Next.js dashboard at `/fr/dashboard`; the backend does not expose carbon
+tracking API endpoints. The dashboard also reads the EcoLogits prompt report and
+the scraper's CodeCarbon report when available.
 
-```sh
-curl http://127.0.0.1:8000/api/v1/carbon
-curl "http://127.0.0.1:8000/api/v1/carbon/summary?mode=latest"
-curl "http://127.0.0.1:8000/api/v1/carbon/summary?mode=total"
-```
-
-The summary only includes completed runs. To finalize the current local run,
-stop Uvicorn with `Ctrl+C`; CodeCarbon then writes its measurement to the CSV.
-Read that just-finished run directly from the repository root with:
-
-```sh
-uv run --directory backend python -c \
-  "from emissions.carbon_report import get_carbon_summary; print(get_carbon_summary('latest'))"
-```
-
-The CSV report is written to `backend/emissions/emissions.csv`. The
-`GET /api/v1/carbon` endpoint reports whether tracking is enabled and active,
-and exposes the final emissions in kilograms after shutdown. The tracker covers
-the whole backend process lifetime, not an individual request; configure
-`DATABASE_URL` as usual if the local run also needs database-backed endpoints.
-
-Use `GET /api/v1/carbon/summary?mode=latest` for the newest completed run or
-`GET /api/v1/carbon/summary?mode=total` for totals across all completed CSV
-runs. The summary includes emissions, energy, duration, water consumption, and
-the estimated CPU/GPU/RAM energy breakdown. `latest` is the default.
-
-These are machine-level estimates; they show which hardware components use
-energy, but do not identify which API request or Python function caused it.
+These are machine-level estimates; they show hardware energy estimates, but do
+not identify which API request or Python function caused them. Keep backend and
+scraper measurements separate because they can overlap on the same host.
 
 ## Dependencies
 

@@ -59,45 +59,9 @@ def test_health_does_not_require_database(monkeypatch):
         assert client.get("/api/v1/health").json() == {"status": "ok"}
 
 
-def test_carbon_status_is_available_and_disabled_by_default(monkeypatch):
-    monkeypatch.setenv("CODECARBON_ENABLED", "false")
-    with TestClient(app) as client:
-        status = client.get("/api/v1/carbon").json()
-
-    assert status["enabled"] is False
-    assert status["tracking"] is False
-    assert status["projectName"] == "pyro-openwebcams-backend"
-
-
-def test_carbon_summary_returns_latest_or_total_csv_data(client, tmp_path, monkeypatch):
-    monkeypatch.setenv("CODECARBON_OUTPUT_DIR", str(tmp_path))
-    (tmp_path / "emissions.csv").write_text(
-        "timestamp,run_id,duration,emissions,energy_consumed,cpu_energy,"
-        "gpu_energy,ram_energy,water_consumed,tracking_mode\n"
-        "2026-12-16T12:00:00,run-1,10,0.001,0.002,0.001,0,0.001,0.1,machine\n"
-        "2026-12-16T12:01:00,run-2,20,0.003,0.004,0.002,0.001,0.001,0.2,machine\n",
-        encoding="utf-8",
-    )
-
-    latest = client.get("/api/v1/carbon/summary")
-    total = client.get("/api/v1/carbon/summary?mode=total")
-
-    assert latest.status_code == 200
-    assert latest.json()["runId"] == "run-2"
-    assert latest.json()["energyBreakdownKwh"]["cpu"] == 0.002
-    assert total.status_code == 200
-    assert total.json()["timestamp"] == "2026-12-16T12:00:00"
-    assert total.json()["emissionsKg"] == pytest.approx(0.001)
-    assert total.json()["energyKwh"] == pytest.approx(0.002)
-    assert total.json()["energyBreakdownPercent"]["cpu"] == pytest.approx(50)
-
-
-def test_carbon_summary_returns_not_found_without_csv(client, tmp_path, monkeypatch):
-    monkeypatch.setenv("CODECARBON_OUTPUT_DIR", str(tmp_path))
-
-    response = client.get("/api/v1/carbon/summary")
-
-    assert response.status_code == 404
+def test_carbon_tracking_apis_are_not_exposed(client):
+    assert client.get("/api/v1/carbon").status_code == 404
+    assert client.get("/api/v1/carbon/summary").status_code == 404
 
 
 def test_seed_preserves_legacy_samples_and_is_idempotent():
