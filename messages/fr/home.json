@@ -2,38 +2,49 @@
   "title": "Pyronear Open Webcams",
   "subtitle": "Pyronear OpenWebcams est un projet collaboratif au service de la protection des écosystèmes.",
   "description": "Pyronear OpenWebcams est un projet collaboratif au service de la protection des écosystèmes. Vous pouvez être le ou la prochaine contributrice en proposant de nouvelles webcams à évaluer et à connecter au réseau.",
-  "cta": {
-    "proposeTitle": "Proposez de nouvelles webcams pour augmenter la protection des espaces naturels",
-    "proposeDescription": "Soumettez une webcam locale pour enrichir la couverture du territoire et améliorer la détection précoce.",
-    "proposeButton": "Ajouter une webcam",
-    "evaluateTitle": "Évaluer les webcams proposées au système de détection précoce",
-    "evaluateDescription": "Consultez les webcams candidates et aidez à qualifier les meilleures sources à intégrer.",
-    "evaluateButton": "Évaluer des webcams",
-    "scrappingTitle": "Collecter automatiquement des webcams publiques",
-    "scrappingDescription": "Lancez le scrapping des sources configurées (Skaping et France Montagnes en Savoie) pour proposer de nouvelles webcams."
-  },
   "kpis": {
-    "proposed": "caméras proposées",
-    "connected": "des caméras connectées"
+    "proposed": "webcams proposées",
+    "connected": "intégrées"
   },
   "map": {
-    "filtersTitle": "Filtres",
     "statusTitle": "État",
     "typeTitle": "Type",
     "type": {
       "PYRONEAR": "Pyronear",
       "COMMUNAUTAIRE": "Communautaire"
     },
-    "popup": {
-      "link": "Ouvrir le flux webcam"
-    },
-    "empty": "Aucune webcam ne correspond aux filtres sélectionnés."
+    "empty": "Aucune webcam ne correspond aux filtres sélectionnés.",
+    "eyebrow": "Carte des webcams",
+    "visible": "{count, plural, =0 {Aucune webcam affichée} one {# webcam affichée} other {# webcams affichées}}"
   },
-  "extraLinks": {
-    "title": "Rubriques supplémentaires :",
-    "aboutProject": "Plus d'infos sur le projet",
-    "methodology": "Détails de la méthodologie",
-    "github": "Participer sur GitHub",
-    "extra": "Autre ? Si besoin, il est relativement simple d'ajouter ici des pages informatives complémentaires."
+  "card": {
+    "eyebrow": "Fiche webcam",
+    "close": "Fermer la fiche",
+    "url": "URL de la webcam",
+    "openStream": "Ouvrir le flux",
+    "refresh": "Rafraîchissement",
+    "live": "En direct",
+    "everyMinutes": "{count, plural, one {Toutes les minutes} other {Toutes les # min}}",
+    "angle": "Angle de vue",
+    "coordinates": "Coordonnées GPS",
+    "elevation": "Altitude",
+    "north": "N",
+    "south": "S",
+    "east": "E",
+    "west": "O",
+    "type": {
+      "PYRONEAR": "Pyronear",
+      "COMMUNAUTAIRE": "Communautaire"
+    },
+    "snapshotAlt": "Dernière capture de la webcam",
+    "snapshotLabel": "Capture récente"
+  },
+  "form": {
+    "open": "Proposer une webcam",
+    "close": "Fermer le formulaire",
+    "eyebrow": "Nouvelle webcam",
+    "title": "Proposer une webcam",
+    "description": "Renseignez la webcam : elle sera évaluée avant d'être connectée au réseau.",
+    "pickHint": "Cliquez sur la carte pour placer la webcam"
   }
 }

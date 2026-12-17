@@ -5,34 +5,34 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 160 30% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 160 30% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 160 30% 12%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 160 35% 25%;
+    --primary-foreground: 45 40% 95%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 45 30% 93%;
+    --secondary-foreground: 160 35% 20%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 45 25% 94%;
+    --muted-foreground: 160 8% 42%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 150 25% 92%;
+    --accent-foreground: 160 35% 20%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 45 15% 87%;
+    --input: 45 12% 84%;
+    --ring: 160 35% 30%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
   }
 
   .dark {
@@ -73,4 +73,110 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Forest silhouettes (header edge, decorations)                       */
+/* The SVGs in public/forest are filled from the top ("hanging" trees).  */
+/* trees*.svg are drawn by hand-tuned code: conifers with 4-5 tiers.    */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .forest-mask-trees,
+  .forest-mask-trees-back,
+  .forest-mask-hills {
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-position: var(--forest-offset, 0) 0;
+    mask-position: var(--forest-offset, 0) 0;
+    -webkit-mask-size: var(--forest-tile, 400px) 100%;
+    mask-size: var(--forest-tile, 400px) 100%;
+  }
+
+  /* Conifers keep their aspect ratio: the tile width follows the height. */
+  .forest-mask-trees,
+  .forest-mask-trees-back {
+    -webkit-mask-size: auto 100%;
+    mask-size: auto 100%;
+  }
+
+  .forest-mask-trees {
+    -webkit-mask-image: url("/forest/trees.svg");
+    mask-image: url("/forest/trees.svg");
+  }
+
+  .forest-mask-trees-back {
+    -webkit-mask-image: url("/forest/trees-back.svg");
+    mask-image: url("/forest/trees-back.svg");
+  }
+
+  .forest-mask-hills {
+    -webkit-mask-image: url("/forest/hills.svg");
+    mask-image: url("/forest/hills.svg");
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Leaflet                                                             */
+/* ------------------------------------------------------------------ */
+.leaflet-container {
+  font-family: inherit;
+  background: #e9ece4;
+}
+
+.leaflet-container.is-picking,
+.leaflet-container.is-picking .leaflet-interactive {
+  cursor: crosshair;
+}
+
+.leaflet-bar {
+  overflow: hidden;
+  border: none !important;
+  border-radius: 0.75rem !important;
+  box-shadow:
+    0 1px 2px rgba(14, 32, 27, 0.06),
+    0 12px 32px -8px rgba(14, 32, 27, 0.28) !important;
+}
+
+.leaflet-bar a {
+  width: 36px !important;
+  height: 36px !important;
+  color: #22463a !important;
+  line-height: 36px !important;
+}
+
+.leaflet-control-attribution {
+  border-top-left-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.75) !important;
+  font-size: 10px;
+}
+
+.pw-pin {
+  transition: transform 0.15s ease;
+  transform-origin: 50% 100%;
+}
+
+.pw-pin:hover,
+.pw-pin.is-selected {
+  transform: scale(1.18);
+}
+
+.pw-pin svg {
+  filter: drop-shadow(0 4px 6px rgba(14, 32, 27, 0.35));
+}
+
+.pw-cluster {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #f4f1e6;
+  border-radius: 9999px;
+  background: #2a5748;
+  box-shadow:
+    0 0 0 6px rgba(42, 87, 72, 0.25),
+    0 6px 14px rgba(14, 32, 27, 0.35);
+  color: #f4f1e6;
+  font-size: 13px;
+  font-weight: 700;
 }

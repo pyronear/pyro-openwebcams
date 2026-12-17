@@ -2,38 +2,49 @@
   "title": "Pyronear Open Webcams",
   "subtitle": "Pyronear OpenWebcams is a collaborative project focused on ecosystem protection.",
   "description": "Pyronear OpenWebcams is a collaborative project focused on ecosystem protection. You can be the next contributor by proposing new webcams to review and connect to the network.",
-  "cta": {
-    "proposeTitle": "Suggest new webcams to strengthen protection of natural areas",
-    "proposeDescription": "Submit a local webcam to improve territorial coverage and early detection capabilities.",
-    "proposeButton": "Add a webcam",
-    "evaluateTitle": "Review candidate webcams for the early detection system",
-    "evaluateDescription": "Browse proposed webcams and help qualify the best sources to integrate.",
-    "evaluateButton": "Evaluate webcams",
-    "scrappingTitle": "Automatically discover public webcams",
-    "scrappingDescription": "Run scraping across configured sources (Skaping and France Montagnes in Savoie) to submit new candidate webcams."
-  },
   "kpis": {
     "proposed": "proposed webcams",
-    "connected": "connected webcams"
+    "connected": "integrated"
   },
   "map": {
-    "filtersTitle": "Filters",
     "statusTitle": "Status",
     "typeTitle": "Type",
     "type": {
       "PYRONEAR": "Pyronear",
       "COMMUNAUTAIRE": "Community"
     },
-    "popup": {
-      "link": "Open webcam stream"
-    },
-    "empty": "No webcam matches the selected filters."
+    "empty": "No webcam matches the selected filters.",
+    "eyebrow": "Webcam map",
+    "visible": "{count, plural, =0 {No webcam shown} one {# webcam shown} other {# webcams shown}}"
   },
-  "extraLinks": {
-    "title": "Additional sections:",
-    "aboutProject": "Learn more about the project",
-    "methodology": "Methodology details",
-    "github": "Contribute on GitHub",
-    "extra": "Need more? It is straightforward to add additional informational pages here."
+  "card": {
+    "eyebrow": "Webcam sheet",
+    "close": "Close the sheet",
+    "url": "Webcam URL",
+    "openStream": "Open stream",
+    "refresh": "Refresh rate",
+    "live": "Live",
+    "everyMinutes": "{count, plural, one {Every minute} other {Every # min}}",
+    "angle": "Angle of view",
+    "coordinates": "GPS coordinates",
+    "elevation": "Elevation",
+    "north": "N",
+    "south": "S",
+    "east": "E",
+    "west": "W",
+    "type": {
+      "PYRONEAR": "Pyronear",
+      "COMMUNAUTAIRE": "Community"
+    },
+    "snapshotAlt": "Latest webcam snapshot",
+    "snapshotLabel": "Recent snapshot"
+  },
+  "form": {
+    "open": "Propose a webcam",
+    "close": "Close the form",
+    "eyebrow": "New webcam",
+    "title": "Propose a webcam",
+    "description": "Describe the webcam: it will be reviewed before being connected to the network.",
+    "pickHint": "Click on the map to place the webcam"
   }
 }

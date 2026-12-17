@@ -1,0 +1,7 @@
+{
+  "unknown": "Inconnue",
+  "backendError": {
+    "title": "Serveur indisponible",
+    "description": "Impossible de joindre l'API des webcams. Vérifiez que le backend est démarré."
+  }
+}
