@@ -1,0 +1,23 @@
+{
+  "eyebrow": "Évaluation",
+  "title": "Tinder des webcams",
+  "description": "Glissez à droite pour garder une webcam candidate, à gauche pour la rejeter.",
+  "hint": "Démo : les décisions ne sont pas encore enregistrées. Raccourcis : ← → ↓",
+  "stamps": {
+    "keep": "Garder",
+    "reject": "Rejeter"
+  },
+  "decisions": {
+    "keep": "Gardées",
+    "skip": "Passées",
+    "reject": "Rejetées"
+  },
+  "empty": {
+    "title": "Rien à évaluer",
+    "description": "Aucune webcam n'est en attente d'évaluation pour le moment."
+  },
+  "done": {
+    "title": "Toutes les webcams ont été passées en revue !",
+    "restart": "Recommencer"
+  }
+}

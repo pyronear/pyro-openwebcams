@@ -1,0 +1,23 @@
+{
+  "eyebrow": "Review",
+  "title": "Webcam Tinder",
+  "description": "Swipe right to keep a candidate webcam, left to reject it.",
+  "hint": "Demo: decisions are not saved yet. Shortcuts: ← → ↓",
+  "stamps": {
+    "keep": "Keep",
+    "reject": "Reject"
+  },
+  "decisions": {
+    "keep": "Kept",
+    "skip": "Skipped",
+    "reject": "Rejected"
+  },
+  "empty": {
+    "title": "Nothing to review",
+    "description": "No webcam is waiting for review right now."
+  },
+  "done": {
+    "title": "All webcams have been reviewed!",
+    "restart": "Start again"
+  }
+}

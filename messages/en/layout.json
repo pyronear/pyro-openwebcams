@@ -1,10 +1,9 @@
 {
-  "Topbar": {
-    "evaluate": "Evaluate webcams",
-    "addWebcams": "Add webcams",
-    "languageSwitcher": {
-      "english": "English",
-      "french": "French"
-    }
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "webcams": "Webcams",
+    "scrapping": "Scraping",
+    "tinder": "Tinder"
   }
 }

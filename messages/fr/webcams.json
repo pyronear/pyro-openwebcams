@@ -7,10 +7,11 @@
       "latitude": "Latitude",
       "longitude": "Longitude",
       "elevation": "Altitude",
-      "refreshMinutes": "Durée de rafraîchissement (min)",
+      "refreshMinutes": "Rafraîch.",
       "mediaType": "Type de média",
       "activityStatus": "Activité",
-      "integrationStatus": "Statut d'intégration"
+      "integrationStatus": "Statut d'intégration",
+      "coordinates": "Coordonnées"
     },
     "mediaType": {
       "IMAGE": "Images",
@@ -21,6 +22,18 @@
       "ACTIVE": "Active",
       "SUSPECTED_INACTIVE": "Inactivité suspectée",
       "INACTIVE": "Inactive"
+    },
+    "eyebrow": "Inventaire",
+    "description": "Toutes les webcams proposées, intégrées ou en cours d'évaluation.",
+    "searchPlaceholder": "Rechercher une webcam…",
+    "empty": "Aucune webcam ne correspond à votre recherche.",
+    "scrapLink": "Scrapper",
+    "addLink": "Ajouter",
+    "filters": {
+      "all": "Toutes",
+      "integrated": "Intégrées",
+      "evaluation": "En évaluation",
+      "rejected": "Rejetées"
     }
   },
   "scrapping": {
@@ -35,18 +48,26 @@
     "runningStatus": "Scrapping en cours ({step})...",
     "successStatus": "Scrapping terminé avec succès.",
     "errorStatus": "Échec du scrapping : {error}",
-    "requestError": "Impossible de lancer le scrapping."
+    "requestError": "Impossible de lancer le scrapping.",
+    "eyebrow": "Collecte automatique",
+    "title": "Scrapping des webcams",
+    "description": "Choisissez une source puis lancez la collecte : les webcams publiques trouvées sont proposées automatiquement.",
+    "bigButton": "SCRAP",
+    "runningShort": "EN COURS",
+    "idleStatus": "Aucun scrapping lancé pour le moment.",
+    "finishedAt": "Terminé le {date}",
+    "logs": "Journal d'exécution"
   },
   "webcamCreation": {
-    "title": "Formulaire de proposition de webcam",
+    "title": "Proposer une webcam",
     "nameLabel": "Nom de la webcam",
     "urlLabel": "URL de la webcam",
-    "angleOfViewLabel": "Angle de vue (en degrés)",
+    "angleOfViewLabel": "Angle de vue (°)",
     "latitudeLabel": "Latitude",
     "longitudeLabel": "Longitude",
-    "elevationLabel": "Altitude (en mètres)",
-    "refreshMinutesLabel": "Durée de rafraîchissement (en minutes)",
-    "submitButton": "Ajouter la Webcam",
+    "elevationLabel": "Altitude (m)",
+    "refreshMinutesLabel": "Fréquence (min)",
+    "submitButton": "Proposer la webcam",
     "successMessage": "Webcam créée avec succès",
     "errorMessage": {
       "fieldRequired": "Ce champ est requis",
@@ -57,6 +78,20 @@
       "invalidSubmission": "Les données envoyées pour cette webcam sont invalides",
       "angleOfViewPositive": "L'angle de vue doit être positif",
       "refreshMinutesPositive": "La durée de rafraîchissement doit être un nombre entier de minutes supérieur à 0"
+    },
+    "eyebrow": "Contribuer",
+    "description": "Proposez une webcam publique : elle sera évaluée avant d'être connectée au réseau de détection.",
+    "optional": "Optionnel",
+    "sections": {
+      "identity": "Identité",
+      "location": "Emplacement",
+      "characteristics": "Caractéristiques"
+    },
+    "placeholders": {
+      "name": "Ex. : Merdassier"
+    },
+    "hints": {
+      "elevation": "En mètres au-dessus du niveau de la mer"
     }
   }
 }

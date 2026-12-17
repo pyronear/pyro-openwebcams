@@ -15,6 +15,25 @@ const config = {
     },
     extend: {
       colors: {
+        forest: {
+          50: "#f1f6f3",
+          100: "#dde9e2",
+          200: "#bcd4c7",
+          300: "#93b8a5",
+          400: "#679880",
+          500: "#477c64",
+          600: "#36644f",
+          700: "#2a5748",
+          800: "#22463a",
+          900: "#1b3830",
+          950: "#0e201b",
+        },
+        cream: "#f4f1e6",
+        ember: {
+          DEFAULT: "#f6b52a",
+          light: "#fac044",
+          dark: "#c99523",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -54,7 +73,15 @@ const config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      boxShadow: {
+        float:
+          "0 1px 2px rgba(14, 32, 27, 0.06), 0 12px 32px -8px rgba(14, 32, 27, 0.28)",
+      },
       keyframes: {
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -65,6 +92,7 @@ const config = {
         },
       },
       animation: {
+        "fade-up": "fade-up 0.25s ease-out",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },

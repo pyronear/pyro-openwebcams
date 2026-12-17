@@ -1,0 +1,7 @@
+{
+  "unknown": "Unknown",
+  "backendError": {
+    "title": "Server unavailable",
+    "description": "The webcam API could not be reached. Check that the backend is running."
+  }
+}

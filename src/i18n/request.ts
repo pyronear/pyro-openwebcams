@@ -37,6 +37,8 @@ export default getRequestConfig(async ({ requestLocale }) => {
     notFound: (await import(`../../messages/${locale}/not-found.json`)).default,
     db: (await import(`../../messages/${locale}/db.json`)).default,
     webcams: (await import(`../../messages/${locale}/webcams.json`)).default,
+    common: (await import(`../../messages/${locale}/common.json`)).default,
+    tinder: (await import(`../../messages/${locale}/tinder.json`)).default,
   };
 
   return {
