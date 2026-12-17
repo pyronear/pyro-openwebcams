@@ -24,7 +24,6 @@ def test_tracking_is_enabled_by_default(monkeypatch):
 
     assert events[0][0] == "init"
     assert events[0][1]["output_methods"] == [
-        carbon.OutputMethod.CSV,
         carbon.OutputMethod.API,
     ]
     assert events[1:] == ["start", "stop"]

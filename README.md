@@ -23,7 +23,6 @@ npm run backend:install
 # 2. Configure the environment
 cp .env.example .env                  # FASTAPI_URL for Next.js
 cp backend/.env.example backend/.env  # then set DATABASE_URL
-npm run emissions:init                # initialize the three local emissions CSVs
 
 # 3. Create the schema and the sample data
 npm run backend:migrate
@@ -35,10 +34,6 @@ npm run dev           # http://localhost:3000
 ```
 
 These commands work the same on Windows, macOS and Linux.
-`npm run emissions:init` creates missing report directories and CSV headers
-without adding measurements or overwriting existing reports. The CSVs are
-local, ignored by git, and receive data when their respective trackers or
-EcoLogits estimates run.
 
 ## License
 

@@ -41,13 +41,6 @@ from the repository root with `npm run dev`.
 To prepare all three local emissions reports (backend, scraper and EcoLogits),
 run this from the repository root:
 
-```sh
-npm run emissions:init
-```
-
-It creates missing CSVs with headers only and leaves non-empty reports
-untouched. The files are ignored by git.
-
 CodeCarbon is opt-in and records machine-level estimates for the backend's
 startup-to-shutdown interval. To run it locally, set `CODECARBON_ENABLED=true`
 in `backend/.env`:
@@ -55,8 +48,6 @@ in `backend/.env`:
 ```env
 CODECARBON_ENABLED=true
 CODECARBON_PROJECT_NAME=pyro-openwebcams-backend
-CODECARBON_OUTPUT_DIR=./emissions
-CODECARBON_OUTPUT_FILE=emissions.csv
 CODECARBON_API_KEY=your-personal-codecarbon-api-key
 CODECARBON_EXPERIMENT_ID=shared-experiment-id-from-maintainer
 ```
@@ -97,12 +88,7 @@ npm run backend:dev
 ```
 
 With both credentials set, CodeCarbon sends backend measurements to the
-configured experiment on the CodeCarbon dashboard. It also writes
-`backend/emissions/emissions.csv` locally when Uvicorn shuts down. The local
-Next.js dashboard at `/fr/dashboard` continues to read the CSV; the backend
-does not expose carbon tracking API endpoints. The scraper uses the same
-CodeCarbon credentials when its tracking is enabled, so both services report
-to the configured experiment.
+configured experiment on the CodeCarbon dashboard.
 
 These are machine-level estimates; they show hardware energy estimates, but do
 not identify which API request or Python function caused them. Keep backend and

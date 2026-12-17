@@ -31,6 +31,5 @@ def test_tracker_sends_emissions_to_codecarbon_api(monkeypatch, tmp_path):
     asyncio.run(run_tracker())
 
     assert tracker_options["output_methods"] == [
-        OutputMethod.CSV,
         OutputMethod.API,
     ]

@@ -37,8 +37,7 @@ uv run python src/run_skaping.py --help               # toutes les options
 uv run pytest
 ```
 
-Le suivi CodeCarbon est activé par défaut. Chaque exécution écrit son rapport
-CSV et, avec les identifiants configurés, envoie ses mesures au dashboard
+Le suivi CodeCarbon est activé par défaut. Chaque exécution envoie ses mesures au dashboard
 CodeCarbon avec `OutputMethod.API`.
 Configure les identifiants CodeCarbon dans `~/.codecarbon.config` avec
 `codecarbon login` / `codecarbon config`, ou exporte `CODECARBON_API_KEY` et
@@ -54,10 +53,6 @@ backend](../backend/README.md#backend-carbon-tracking) pour les étapes détaill
 ```sh
 CODECARBON_ENABLED=false npm run scrapping:savoie
 ```
-
-Le rapport est ajouté à `scrapping/emissions/scraper_emissions.csv`. CodeCarbon mesure la machine pendant l'exécution, pas uniquement le processus du scraper : évitez donc de lancer en même temps le suivi CodeCarbon du backend sur la même machine afin de ne pas compter deux fois une partie de la consommation.
-Si les fichiers de rapport n'existent pas encore, `npm run emissions:init`
-depuis la racine du dépôt crée leurs en-têtes sans écrire de mesures.
 
 Les webcams trouvées sont aussi exportées dans `skaping_savoie_cameras.json` ou
 `france_montagnes_savoie_cameras.json` (ignorés par git).

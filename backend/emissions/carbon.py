@@ -6,8 +6,6 @@ from contextlib import asynccontextmanager
 from codecarbon import EmissionsTracker, OutputMethod
 from dotenv import load_dotenv
 
-from .carbon_report import get_emissions_csv_path
-
 load_dotenv()
 
 logger = logging.getLogger(__name__)
@@ -27,11 +25,9 @@ async def carbon_lifespan() -> AsyncIterator[None]:
     project_name = os.getenv(
         "CODECARBON_PROJECT_NAME", "pyro-openwebcams-backend"
     )
-    output_path = get_emissions_csv_path()
     tracker: EmissionsTracker | None = None
 
     if _enabled():
-        os.makedirs(output_path.parent, exist_ok=True)
         try:
             tracker = EmissionsTracker(
                 project_name=project_name,
