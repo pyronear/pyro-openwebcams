@@ -9,7 +9,6 @@ def test_tracker_sends_emissions_to_codecarbon_api(monkeypatch, tmp_path):
     monkeypatch.setenv("CODECARBON_ENABLED", "true")
     monkeypatch.setenv("CODECARBON_API_KEY", "test-api-key")
     monkeypatch.setenv("CODECARBON_EXPERIMENT_ID", "test-experiment-id")
-    monkeypatch.setenv("CODECARBON_OUTPUT_DIR", str(tmp_path))
     tracker_options = {}
 
     class FakeTracker:

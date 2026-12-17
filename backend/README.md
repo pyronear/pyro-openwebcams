@@ -38,9 +38,6 @@ from the repository root with `npm run dev`.
 
 ### Backend carbon tracking
 
-To prepare all three local emissions reports (backend, scraper and EcoLogits),
-run this from the repository root:
-
 CodeCarbon is opt-in and records machine-level estimates for the backend's
 startup-to-shutdown interval. To run it locally, set `CODECARBON_ENABLED=true`
 in `backend/.env`:

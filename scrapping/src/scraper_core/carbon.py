@@ -19,12 +19,9 @@ def track_emissions() -> Iterator[None]:
         yield
         return
 
-    output_dir = Path(__file__).resolve().parents[2] / "emissions"
     try:
-        output_dir.mkdir(parents=True, exist_ok=True)
         tracker = EmissionsTracker(
             project_name="pyro-openwebcams-scraper",
-            output_dir=str(output_dir),
             output_methods=[OutputMethod.API],
             log_level="error",
         )
