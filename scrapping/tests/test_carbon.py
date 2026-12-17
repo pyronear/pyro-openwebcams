@@ -9,7 +9,7 @@ def test_tracking_is_enabled_by_default(monkeypatch):
 
     class FakeTracker:
         def __init__(self, **kwargs):
-            events.append("init")
+            events.append(("init", kwargs))
 
         def start(self):
             events.append("start")
@@ -22,7 +22,12 @@ def test_tracking_is_enabled_by_default(monkeypatch):
     with carbon.track_emissions():
         pass
 
-    assert events == ["init", "start", "stop"]
+    assert events[0][0] == "init"
+    assert events[0][1]["output_methods"] == [
+        carbon.OutputMethod.CSV,
+        carbon.OutputMethod.API,
+    ]
+    assert events[1:] == ["start", "stop"]
 
 
 def test_tracking_can_be_disabled_explicitly(monkeypatch):

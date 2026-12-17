@@ -35,9 +35,7 @@ async def carbon_lifespan() -> AsyncIterator[None]:
         try:
             tracker = EmissionsTracker(
                 project_name=project_name,
-                output_dir=str(output_path.parent),
-                output_file=output_path.name,
-                output_methods=[OutputMethod.CSV],
+                output_methods=[OutputMethod.API],
                 log_level="error",
             )
             tracker.start()

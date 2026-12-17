@@ -6,6 +6,7 @@ __pycache__/
 .pytest_cache/
 
 backend/.env
+backend/credentials.json
 backend/*.db
 backend/emissions/*.csv
 scrapping/emissions/*.csv

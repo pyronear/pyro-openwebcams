@@ -25,8 +25,7 @@ def track_emissions() -> Iterator[None]:
         tracker = EmissionsTracker(
             project_name="pyro-openwebcams-scraper",
             output_dir=str(output_dir),
-            output_file="scraper_emissions.csv",
-            output_methods=[OutputMethod.CSV],
+            output_methods=[OutputMethod.API],
             log_level="error",
         )
         tracker.start()

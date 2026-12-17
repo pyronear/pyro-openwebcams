@@ -38,6 +38,16 @@ from the repository root with `npm run dev`.
 
 ### Backend carbon tracking
 
+To prepare all three local emissions reports (backend, scraper and EcoLogits),
+run this from the repository root:
+
+```sh
+npm run emissions:init
+```
+
+It creates missing CSVs with headers only and leaves non-empty reports
+untouched. The files are ignored by git.
+
 CodeCarbon is opt-in and records machine-level estimates for the backend's
 startup-to-shutdown interval. To run it locally, set `CODECARBON_ENABLED=true`
 in `backend/.env`:
@@ -47,7 +57,38 @@ CODECARBON_ENABLED=true
 CODECARBON_PROJECT_NAME=pyro-openwebcams-backend
 CODECARBON_OUTPUT_DIR=./emissions
 CODECARBON_OUTPUT_FILE=emissions.csv
+CODECARBON_API_KEY=your-personal-codecarbon-api-key
+CODECARBON_EXPERIMENT_ID=shared-experiment-id-from-maintainer
 ```
+
+#### Joining the repository's CodeCarbon project
+
+Ask a repository maintainer for the existing CodeCarbon organization, project,
+and experiment to use. The maintainer must also grant your CodeCarbon account
+access to that organization/project. The experiment ID is the destination used
+by this code. `CODECARBON_PROJECT_NAME` is only a local label; it does not
+select the hosted CodeCarbon project.
+
+Each contributor must authenticate with their own CodeCarbon account and API
+key. Never share or commit your personal API key. After receiving access, run:
+
+```sh
+uv run --directory backend codecarbon login
+uv run --directory backend codecarbon config
+```
+
+In `codecarbon config`, select the existing organization, project, and
+experiment; do not create a new experiment. Copy your own `api_key` and the
+shared `experiment_id` from `~/.codecarbon.config` into `backend/.env`. Check
+that the experiment ID matches the one supplied by the maintainer. The
+credentials file and `.env` are local and must not be committed. CodeCarbon's
+default API endpoint is `https://api.codecarbon.io`.
+
+The backend reads these settings from `backend/.env`. The scraper can read the
+same values from `~/.codecarbon.config`; when it runs under another user or
+container, provide `CODECARBON_API_KEY` and the same
+`CODECARBON_EXPERIMENT_ID` in its environment too. Both collectors then send
+runs to the same CodeCarbon experiment.
 
 Start the backend from the repository root:
 
@@ -55,11 +96,13 @@ Start the backend from the repository root:
 npm run backend:dev
 ```
 
-The CSV report is written to `backend/emissions/emissions.csv` when Uvicorn
-shuts down. Consumption reports are read directly from the CSV by the
-Next.js dashboard at `/fr/dashboard`; the backend does not expose carbon
-tracking API endpoints. The dashboard also reads the EcoLogits prompt report and
-the scraper's CodeCarbon report when available.
+With both credentials set, CodeCarbon sends backend measurements to the
+configured experiment on the CodeCarbon dashboard. It also writes
+`backend/emissions/emissions.csv` locally when Uvicorn shuts down. The local
+Next.js dashboard at `/fr/dashboard` continues to read the CSV; the backend
+does not expose carbon tracking API endpoints. The scraper uses the same
+CodeCarbon credentials when its tracking is enabled, so both services report
+to the configured experiment.
 
 These are machine-level estimates; they show hardware energy estimates, but do
 not identify which API request or Python function caused them. Keep backend and
