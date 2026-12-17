@@ -11,7 +11,8 @@ from app.seed import seed_database
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    monkeypatch.setenv("CODECARBON_ENABLED", "false")
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -52,9 +53,15 @@ def client():
     engine.dispose()
 
 
-def test_health_does_not_require_database():
+def test_health_does_not_require_database(monkeypatch):
+    monkeypatch.setenv("CODECARBON_ENABLED", "false")
     with TestClient(app) as client:
         assert client.get("/api/v1/health").json() == {"status": "ok"}
+
+
+def test_carbon_tracking_apis_are_not_exposed(client):
+    assert client.get("/api/v1/carbon").status_code == 404
+    assert client.get("/api/v1/carbon/summary").status_code == 404
 
 
 def test_seed_preserves_legacy_samples_and_is_idempotent():

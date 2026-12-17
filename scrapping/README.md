@@ -37,6 +37,24 @@ uv run python src/run_skaping.py --help               # toutes les options
 uv run pytest
 ```
 
+Le suivi CodeCarbon est activé par défaut. Chaque exécution envoie ses mesures au dashboard
+CodeCarbon avec `OutputMethod.API`.
+Configure les identifiants CodeCarbon dans `~/.codecarbon.config` avec
+`codecarbon login` / `codecarbon config`, ou exporte `CODECARBON_API_KEY` et
+`CODECARBON_SCRAPER_EXPERIMENT_ID` dans l'environnement avant de lancer le scraper.
+Ne partage pas et ne commit pas la clé API. Pour désactiver le suivi
+ponctuellement, définis `CODECARBON_ENABLED=false` :
+
+Pour rejoindre le projet CodeCarbon du dépôt, utilise ton propre compte et ta
+propre clé API. Configure l'identifiant d'expérience scraper fourni par le
+mainteneur ; le backend a son propre identifiant. Voir la section [CodeCarbon
+du README backend](../backend/README.md#backend-carbon-tracking) pour les étapes
+détaillées.
+
+```sh
+CODECARBON_ENABLED=false npm run scrapping:savoie
+```
+
 Les webcams trouvées sont aussi exportées dans `skaping_savoie_cameras.json` ou
 `france_montagnes_savoie_cameras.json` (ignorés par git).
 

@@ -36,6 +36,64 @@ uv run pytest
 Set `FASTAPI_URL=http://127.0.0.1:8000` in the root `.env` and start Next.js
 from the repository root with `npm run dev`.
 
+### Backend carbon tracking
+
+CodeCarbon is opt-in and records machine-level estimates for the backend's
+startup-to-shutdown interval. To run it locally, set `CODECARBON_ENABLED=true`
+in `backend/.env`:
+
+```env
+CODECARBON_ENABLED=true
+CODECARBON_PROJECT_NAME=pyro-openwebcams-backend
+CODECARBON_API_KEY=your-personal-codecarbon-api-key
+CODECARBON_BACKEND_EXPERIMENT_ID=backend-experiment-id-from-maintainer
+```
+
+#### Joining the repository's CodeCarbon project
+
+Ask a repository maintainer for the existing CodeCarbon organization, project,
+and two experiments: one for the backend and one for the scraper. The
+maintainer must also grant your CodeCarbon account access to that
+organization/project. Each experiment ID is the destination used by its
+collector. `CODECARBON_PROJECT_NAME` is only a local label; it does not select
+the hosted CodeCarbon project.
+
+Each contributor must authenticate with their own CodeCarbon account and API
+key. Never share or commit your personal API key. After receiving access, run:
+
+```sh
+uv run --directory backend codecarbon login
+uv run --directory backend codecarbon config
+```
+
+In `codecarbon config`, select the existing organization, project, and backend
+experiment; do not create a new one. Copy your own `api_key` and the backend
+experiment ID supplied by the maintainer into `backend/.env` as
+`CODECARBON_API_KEY` and `CODECARBON_BACKEND_EXPERIMENT_ID`. Set the scraper's
+ID in its process environment as `CODECARBON_SCRAPER_EXPERIMENT_ID`. Check that
+each ID matches the corresponding experiment. The credentials file and `.env`
+are local and must not be committed. CodeCarbon's default API endpoint is
+`https://api.codecarbon.io`.
+
+The backend reads `backend/.env`; the scraper must receive its ID in its
+environment (for example through the deployment's secret/environment settings).
+Both collectors use the same personal API key but send runs to their separate
+experiments. If a service-specific ID is unset, CodeCarbon's generic
+`CODECARBON_EXPERIMENT_ID` or `~/.codecarbon.config` experiment is used instead.
+
+Start the backend from the repository root:
+
+```sh
+npm run backend:dev
+```
+
+With both credentials set, CodeCarbon sends backend measurements to the
+configured experiment on the CodeCarbon dashboard.
+
+These are machine-level estimates; they show hardware energy estimates, but do
+not identify which API request or Python function caused them. Keep backend and
+scraper measurements separate because they can overlap on the same host.
+
 ## Dependencies
 
 ```sh
